@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "246067714210",
+    "project_id": "kronika-841bc",
+    "storage_bucket": "kronika-841bc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:246067714210:android:f7297d122a293f4d335ffb",
+        "android_client_info": {
+          "package_name": "com.company.kronika"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "246067714210-oe28djcheoqkntdob5kdgpmfq9gj18to.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBDcnqi58VXGMMATCAE0DkdgZyHnxTnYic"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "246067714210-oe28djcheoqkntdob5kdgpmfq9gj18to.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
