@@ -9,7 +9,7 @@
       "client_info": {
         "mobilesdk_app_id": "1:246067714210:android:f7297d122a293f4d335ffb",
         "android_client_info": {
-          "package_name": "com.company.kronika"
+          "package_name": "com.example.kronika"
         }
       },
       "oauth_client": [

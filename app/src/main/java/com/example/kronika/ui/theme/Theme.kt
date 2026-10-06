@@ -52,7 +52,7 @@ fun KronikaTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = Typography,
+        typography = KronikaTypography,
         content = content
     )
 }
