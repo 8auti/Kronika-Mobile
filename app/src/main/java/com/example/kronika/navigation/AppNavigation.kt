@@ -32,7 +32,8 @@ import com.example.kronika.ui.auth.LoginScreen
 import com.example.kronika.ui.auth.RegistroScreen
 import com.example.kronika.ui.components.PantallaPendiente
 import com.example.kronika.ui.home.HomeScreen
-import com.example.kronika.ui.lecciones.LeccionesScreen
+import com.example.kronika.ui.leccion.LeccionScreen
+import com.example.kronika.ui.curso.LeccionesScreen
 import com.example.kronika.ui.perfil.PerfilScreen
 
 /** Todas las rutas de la app en un solo lugar (evita errores de tipeo). */
@@ -153,7 +154,7 @@ fun AppNavigation() {
                 HomeScreen(
                     onCursoClick = { curso ->
                         nav.navigate(Rutas.lecciones(curso.id, curso.nombre))
-                    }
+                    },
                 )
             }
 
@@ -175,11 +176,16 @@ fun AppNavigation() {
             ) {
                 LeccionesScreen(
                     onBack = { nav.popBackStack() },
-                    onLeccionClick = { leccion ->
-                        // TODO: cuando exista la pantalla de preguntas:
-                        // nav.navigate(Rutas.leccion(leccion.id))
-                    }
+                    onLeccionClick = { leccion -> nav.navigate(Rutas.leccion(leccion.id)) }
                 )
+            }
+
+            // Pantalla de preguntas: no pertenece a ninguna pestaña, así que la barra inferior se oculta sola
+            composable(
+                route = Rutas.LECCION,
+                arguments = listOf(navArgument("leccionId") { type = NavType.StringType })
+            ) {
+                LeccionScreen(onSalir = { nav.popBackStack() })
             }
         }
     }
