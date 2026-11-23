@@ -1,4 +1,4 @@
-package com.example.kronika.ui.coleccion
+package com.example.kronika.ui.cartas
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable

@@ -1,4 +1,4 @@
-package com.example.kronika.ui.components
+package com.example.kronika.ui.components.efectos
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing

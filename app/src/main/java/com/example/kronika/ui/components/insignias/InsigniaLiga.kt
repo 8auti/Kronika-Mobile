@@ -1,4 +1,4 @@
-package com.example.kronika.ui.ranking
+package com.example.kronika.ui.components.insignias
 
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode

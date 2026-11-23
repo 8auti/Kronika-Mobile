@@ -1,4 +1,4 @@
-package com.example.kronika.ui.coleccion
+package com.example.kronika.ui.cartas
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -52,7 +52,7 @@ import androidx.compose.ui.unit.sp
 import com.example.kronika.R
 import com.example.kronika.core.preferences.rememberReducirAnimaciones
 import com.example.kronika.data.repository.CartaNueva
-import com.example.kronika.ui.components.Explosion
+import com.example.kronika.ui.components.efectos.Explosion
 import com.example.kronika.ui.components.Nubes
 import com.example.kronika.ui.theme.Naranja
 

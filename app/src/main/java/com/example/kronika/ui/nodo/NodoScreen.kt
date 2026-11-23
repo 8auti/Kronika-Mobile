@@ -19,7 +19,7 @@ import com.example.kronika.ui.nodo.componentes.MarcoNodo
 import com.example.kronika.ui.nodo.componentes.TextoAyuda
 import com.example.kronika.ui.nodo.componentes.Mensaje
 import com.example.kronika.ui.nodo.componentes.PanelInferior
-import com.example.kronika.ui.coleccion.CartaDesbloqueadaScreen
+import com.example.kronika.ui.cartas.CartaDesbloqueadaScreen
 import com.example.kronika.core.preferences.rememberReducirAnimaciones
 //import com.example.kronika.core.vibracion.rememberVibracion
 import com.example.kronika.ui.nodo.componentes.PantallaFin

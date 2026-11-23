@@ -1,7 +1,7 @@
 package com.example.kronika.ui.ranking
 
-import com.example.kronika.ui.components.InsigniaLiga
-import com.example.kronika.ui.components.LigaUi
+import com.example.kronika.ui.components.insignias.InsigniaLiga
+import com.example.kronika.ui.components.insignias.LigaUi
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring

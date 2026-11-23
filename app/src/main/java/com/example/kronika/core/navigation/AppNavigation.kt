@@ -46,7 +46,7 @@ import com.example.kronika.ui.nodo.NodoActivity
 import com.example.kronika.ui.perfil.OpcionPerfil
 import com.example.kronika.ui.perfil.PerfilScreen
 import com.example.kronika.ui.ranking.AscensoLigaScreen
-import com.example.kronika.ui.components.LigaUi
+import com.example.kronika.ui.components.insignias.LigaUi
 import com.example.kronika.ui.ranking.RankingScreen
 import androidx.compose.ui.graphics.Color
 import com.example.kronika.core.navigation.Rutas

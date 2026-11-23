@@ -1,4 +1,4 @@
-package com.example.kronika.ui.coleccion
+package com.example.kronika.ui.progreso
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

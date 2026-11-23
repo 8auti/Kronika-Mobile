@@ -1,6 +1,6 @@
 package com.example.kronika.ui.ranking
 
-import com.example.kronika.ui.components.LigaUi
+import com.example.kronika.ui.components.insignias.LigaUi
 import android.content.Context
 
 /**

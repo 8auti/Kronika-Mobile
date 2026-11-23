@@ -1,4 +1,4 @@
-package com.example.kronika.ui.coleccion
+package com.example.kronika.ui.cartas
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush

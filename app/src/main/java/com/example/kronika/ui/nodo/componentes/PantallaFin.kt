@@ -38,9 +38,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kronika.data.repository.ResultadoNodo
-import com.example.kronika.ui.components.Chispas
-import com.example.kronika.ui.components.Confeti
-import com.example.kronika.ui.components.Explosion
+import com.example.kronika.ui.components.efectos.Chispas
+import com.example.kronika.ui.components.efectos.Confeti
+import com.example.kronika.ui.components.efectos.Explosion
 import com.example.kronika.ui.nodo.FinNodo
 import com.example.kronika.ui.nodo.NodoUiState
 import com.example.kronika.ui.nodo.TIPO_JEFE
