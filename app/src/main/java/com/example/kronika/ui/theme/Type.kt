@@ -70,9 +70,9 @@ val KronikaTypography = Typography(
     titleSmall = base.titleSmall.copy(fontFamily = FuenteTitulos, fontWeight = FontWeight.SemiBold),
 
     // Texto corrido
-    bodyLarge = base.bodyLarge.copy(fontFamily = FuenteCuerpo, fontWeight = FontWeight.Normal),
-    bodyMedium = base.bodyMedium.copy(fontFamily = FuenteCuerpo, fontWeight = FontWeight.Normal),
-    bodySmall = base.bodySmall.copy(fontFamily = FuenteCuerpo, fontWeight = FontWeight.Normal),
+    bodyLarge = base.bodyLarge.copy(fontFamily = FuenteCuerpo, fontWeight = FontWeight.Light),
+    bodyMedium = base.bodyMedium.copy(fontFamily = FuenteCuerpo, fontWeight = FontWeight.Light),
+    bodySmall = base.bodySmall.copy(fontFamily = FuenteCuerpo, fontWeight = FontWeight.Light),
 
     // Botones, chips, etiquetas
     labelLarge = base.labelLarge.copy(fontFamily = FuenteCuerpo, fontWeight = FontWeight.Bold),

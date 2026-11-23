@@ -1,0 +1,192 @@
+package com.example.kronika.ui.nodo
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.kronika.core.feedback.Sonido
+import com.example.kronika.core.feedback.rememberEfectosDeSonido
+import com.example.kronika.core.feedback.rememberVibracion
+import com.example.kronika.ui.nodo.componentes.BarraJefe
+import com.example.kronika.ui.nodo.componentes.MarcoNodo
+import com.example.kronika.ui.nodo.componentes.TextoAyuda
+import com.example.kronika.ui.nodo.componentes.Mensaje
+import com.example.kronika.ui.nodo.componentes.PanelInferior
+import com.example.kronika.ui.coleccion.CartaDesbloqueadaScreen
+import com.example.kronika.core.preferences.rememberReducirAnimaciones
+//import com.example.kronika.core.vibracion.rememberVibracion
+import com.example.kronika.ui.nodo.componentes.PantallaFin
+import com.example.kronika.ui.nodo.tipos.Lectura
+import com.example.kronika.ui.nodo.tipos.PreguntaEmparejar
+import com.example.kronika.ui.nodo.tipos.PreguntaMultipleChoice
+import com.example.kronika.ui.nodo.tipos.PreguntaOrdenar
+import com.example.kronika.ui.theme.Rojo
+import com.example.kronika.ui.theme.FondoApp
+
+
+@Composable
+fun NodoActivity(
+    onSalir: () -> Unit,
+    vm: NodoViewModel = viewModel()
+) {
+    val estado = vm.estado.collectAsStateWithLifecycle().value
+
+    // Efectos de sonido: el ViewModel avisa cuándo, la pantalla los reproduce
+    val efectos = rememberEfectosDeSonido()
+    val vibracion = rememberVibracion()
+    val reducirAnimaciones = rememberReducirAnimaciones()
+    // Cada evento del juego suena y vibra (la vibración se apaga sola si el usuario la desactivó)
+    LaunchedEffect(vm, efectos, vibracion) {
+        vm.sonidos.collect {
+            efectos.reproducir(it)
+            vibracion.vibrar(it)
+        }
+    }
+    var confirmarSalida by rememberSaveable { mutableStateOf(false) }
+    var viendoCartas by rememberSaveable { mutableStateOf(false) }   // ya pasó a la pantalla de cartas ganadas
+
+    val enJuego = !estado.cargando && estado.error == null &&
+            estado.fin == null && estado.hayContenido
+
+    // El botón "atrás" del sistema también pide confirmación mientras se juega
+    BackHandler(enabled = enJuego) { confirmarSalida = true }
+
+    // Mientras se guarda el progreso, "atrás" no hace nada (evita perder el guardado)
+    BackHandler(enabled = estado.fin != null && estado.guardando) { }
+
+    Box(Modifier.fillMaxSize().background(FondoApp)) {
+        when {
+            estado.cargando ->
+                CircularProgressIndicator(Modifier.align(Alignment.Center))
+
+            estado.error != null ->
+                Mensaje(estado.error, onReintentar = vm::cargar, onSalir = onSalir)
+
+            estado.fin != null -> {
+                // Si al completar el nodo ganó cartas (por ejemplo, al vencer a un jefe), se muestran
+                // antes de salir: "¡Derrotaste a…!" -> carta desbloqueada -> salir.
+                val cartasNuevas = estado.resultado?.cartasNuevas.orEmpty()
+                if (viendoCartas && cartasNuevas.isNotEmpty()) {
+                    CartaDesbloqueadaScreen(
+                        cartas = cartasNuevas,
+                        onContinuar = onSalir,
+                        onRevelada = {
+                            efectos.reproducir(Sonido.CARTA_DESBLOQUEADA)
+                            vibracion.vibrar(Sonido.CARTA_DESBLOQUEADA)
+                        }
+                    )
+                } else {
+                    PantallaFin(
+                        estado = estado,
+                        onSalir = {
+                            if (estado.fin == FinNodo.COMPLETADA && cartasNuevas.isNotEmpty()) viendoCartas = true
+                            else onSalir()
+                        },
+                        onReintentar = vm::guardar,
+                        reducirAnimaciones = reducirAnimaciones,
+                        // Cada estrella suena un poco más aguda que la anterior
+                        onEstrella = { i ->
+                            efectos.reproducir(Sonido.ESTRELLA, velocidad = 1f + 0.25f * i)
+                            vibracion.vibrar(Sonido.ESTRELLA)
+                        }
+                    )
+                }
+            }
+
+            !estado.hayContenido ->
+                Mensaje("Este nodo todavía no tiene contenido disponible", null, onSalir)
+
+            estado.tipo == TIPO_LECTURA -> Lectura(
+                estado = estado,
+                onCerrar = { confirmarSalida = true },
+                onTerminar = vm::terminarLectura
+            )
+
+            else -> Juego(
+                estado = estado,
+                onCerrar = { confirmarSalida = true },
+                onResponder = vm::responder,
+                onReordenar = vm::reordenar,
+                onTocarIzquierda = vm::tocarIzquierda,
+                onTocarDerecha = vm::tocarDerecha,
+                onComprobar = vm::comprobar,
+                onContinuar = vm::continuar,
+                onReintentar = vm::reintentar
+            )
+        }
+    }
+
+    if (confirmarSalida) {
+        AlertDialog(
+            onDismissRequest = { confirmarSalida = false },
+            title = { Text("¿Salir del nodo?") },
+            text = { Text("Si salís ahora, perdés el progreso de este nodo.") },
+            confirmButton = {
+                TextButton(onClick = { confirmarSalida = false; onSalir() }) {
+                    Text("Salir", color = Rojo)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmarSalida = false }) { Text("Seguir") }
+            }
+        )
+    }
+}
+
+/** Estructura común de los retos (trivia, emparejar, ordenar): cabecera, contenido y panel inferior. */
+@Composable
+private fun Juego(
+    estado: NodoUiState,
+    onCerrar: () -> Unit,
+    onResponder: (Int) -> Unit,
+    onReordenar: (List<ItemOrdenar>) -> Unit,
+    onTocarIzquierda: (Int) -> Unit,
+    onTocarDerecha: (Int) -> Unit,
+    onComprobar: () -> Unit,
+    onContinuar: () -> Unit,
+    onReintentar: () -> Unit
+) {
+    val reto = estado.retoActual ?: return
+
+    // La consigna del reto va en la cabecera azul
+    val titulo = when (estado.tipoReto) {
+        TIPO_EMPAREJAR -> "Empareja la figura con su pareja"
+        TIPO_ORDENAR -> reto.consigna
+        else -> reto.texto
+    }
+
+    MarcoNodo(
+        estado = estado,
+        titulo = titulo,
+        onCerrar = onCerrar,
+        pie = { PanelInferior(estado, onComprobar, onContinuar, onReintentar) }
+    ) {
+        if (estado.tipo == TIPO_JEFE) {
+            // Duelo: el jefe y su vida van arriba de cada reto
+            BarraJefe(estado.jefe)
+            Spacer(Modifier.height(28.dp))
+        }
+
+        // Para sumar otro tipo de nodo: agregar una rama acá (y su archivo en tipos/).
+        when (estado.tipoReto) {
+            TIPO_EMPAREJAR -> PreguntaEmparejar(estado, onTocarIzquierda, onTocarDerecha)
+            TIPO_ORDENAR -> PreguntaOrdenar(reto, estado, onReordenar)
+            else -> PreguntaMultipleChoice(
+                reto = reto,
+                seleccion = estado.trivia.seleccion,
+                comprobada = estado.comprobada,
+                onResponder = onResponder
+            )
+        }
+
+        // Pista mientras se juega y resultado al comprobar
+        TextoAyuda(estado, reto)
+    }
+}
