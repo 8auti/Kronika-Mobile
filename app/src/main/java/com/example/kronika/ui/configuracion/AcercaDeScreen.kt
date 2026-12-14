@@ -25,6 +25,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Domain
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -54,9 +55,11 @@ import com.example.kronika.ui.theme.TextoOscuro
 import com.example.kronika.ui.theme.TextoSecundario
 
 // Completar con los datos reales. Las filas cuyo valor esté vacío no se muestran.
+private const val URL_SITIO = "https://kronika-web.vercel.app"
 private const val URL_TERMINOS = ""        // p. ej. "https://kronika.app/terminos"
 private const val URL_PRIVACIDAD = ""      // p. ej. "https://kronika.app/privacidad"
 private const val CORREO_SOPORTE = ""      // p. ej. "soporte@kronika.app"
+
 
 /** Acerca de: logo, nombre, versión y, si están cargados, términos, privacidad y contacto. */
 @Composable
@@ -96,7 +99,7 @@ fun AcercaDeScreen(onBack: () -> Unit) {
                 modifier = Modifier.padding(horizontal = 12.dp)
             )
 
-            val hayEnlaces = URL_TERMINOS.isNotBlank() || URL_PRIVACIDAD.isNotBlank() || CORREO_SOPORTE.isNotBlank()
+            val hayEnlaces = URL_SITIO.isNotBlank() || URL_TERMINOS.isNotBlank() || URL_PRIVACIDAD.isNotBlank() || CORREO_SOPORTE.isNotBlank()
             if (hayEnlaces) {
                 Spacer(Modifier.height(8.dp))
                 Card(
@@ -107,6 +110,11 @@ fun AcercaDeScreen(onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column {
+                        if (URL_SITIO.isNotBlank()) {
+                            FilaEnlace("Sitio web", Icons.Default.Domain) {
+                                abrir(contexto, Intent(Intent.ACTION_VIEW, Uri.parse(URL_SITIO)))
+                            }
+                        }
                         if (URL_TERMINOS.isNotBlank()) {
                             FilaEnlace("Términos y condiciones", Icons.Default.Description) {
                                 abrir(contexto, Intent(Intent.ACTION_VIEW, Uri.parse(URL_TERMINOS)))
