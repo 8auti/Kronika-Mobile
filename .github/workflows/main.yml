@@ -18,12 +18,21 @@ jobs:
           cache: 'gradle' # <- ESTO activa la caché y reduce el tiempo a más de la mitad
 
       - name: Compilar APK de producción
-        run: ./gradlew assembleRelease
+        run: ./gradlew assembleRelease --no-daemon --parallel --build-cache
+
+      - name: Detectar ruta exacta del APK generado
+        id: encontrar_apk
+        run: |
+          # Busca cualquier archivo .apk dentro de la carpeta de outputs y toma el primero que encuentre
+          RUTA_APK=$(find app/build/outputs/apk/ -name "*.apk" | head -n 1)
+          echo "El APK se encontró en: $RUTA_APK"
+          # Guardamos la ruta en los outputs del paso de GitHub para usarlo después
+          echo "apk_path=$RUTA_APK" >> $GITHUB_OUTPUT
 
       - name: Firebase App Distribution
         uses: wzieba/Firebase-Distribution-Github-Action@v1.7.1
         with:
           appId: ${{ secrets.FIREBASE_APP_ID }}
           serviceCredentialsFileContent: ${{ secrets.CREDENTIAL_FILE_CONTENT }}
-          file: app/build/outputs/apk/release/*.apk # <- Usamos el asterisco (*) para que agarre cualquier APK que esté ahí dentro
-          groups: testers
+          file: ${{ steps.encontrar_apk.outputs.apk_path }} # <- Usa la ruta dinámica detectada arriba
+          groups: Testers
