@@ -17,9 +17,10 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.kronika.ui.theme.elegirModo
 
 internal val NaranjaKronika = Color(0xFFF9A825)
-internal val TextoOscuroKronika = Color(0xFF2B1D14)
+internal val TextoOscuroKronika: Color get() = elegirModo(Color(0xFF2B1D14), Color(0xFFF8F9FA))
 
 /** Estructura común de login y registro: título, subtítulo y contenido centrado. */
 @Composable

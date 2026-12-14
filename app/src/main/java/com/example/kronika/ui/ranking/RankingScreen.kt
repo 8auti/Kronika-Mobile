@@ -59,7 +59,9 @@ import com.example.kronika.data.repository.Ranking
 import com.example.kronika.ui.theme.Azul
 import com.example.kronika.ui.theme.BordeClaro
 import com.example.kronika.ui.theme.FondoApp
+import com.example.kronika.ui.theme.AzulClaro
 import com.example.kronika.ui.theme.NaranjaClaro
+import com.example.kronika.ui.theme.elegirModo
 import com.example.kronika.ui.theme.TextoOscuro
 import com.example.kronika.ui.theme.TextoSecundario
 import com.google.firebase.auth.FirebaseAuth
@@ -78,7 +80,7 @@ private val ALTO_BARRA_COMPACTA = 91.dp
 private val ADELANTO_BARRA = 80.dp
 
 /** Fondo de la fila del usuario actual (azul claro de la referencia). */
-private val FondoFilaYo = Color(0xFFB3DAFF)
+private val FondoFilaYo: Color get() = AzulClaro
 
 /** `onBack` ya no se usa (se quitó la flecha); se deja para no tocar la navegación. El gesto/botón atrás del sistema sigue funcionando. */
 @Suppress("UNUSED_PARAMETER")
@@ -364,7 +366,7 @@ private fun FilaItem(fila: FilaRanking) {
  */
 @Composable
 private fun AvatarRanking(fila: FilaRanking) {
-    val fondo = if (fila.esYo) Color(0xFFD6E9FF) else NaranjaClaro
+    val fondo = if (fila.esYo) elegirModo(Color(0xFFD6E9FF), AzulClaro) else NaranjaClaro
     Box(
         modifier = Modifier.size(48.dp).clip(CircleShape).background(fondo),
         contentAlignment = Alignment.Center

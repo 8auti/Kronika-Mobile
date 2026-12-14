@@ -10,11 +10,14 @@ import kotlinx.coroutines.flow.asStateFlow
 /**
  * Preferencias del usuario sobre cómo se siente el juego. Se guardan en el teléfono.
  *
- * Para la pantalla de Ajustes, alcanza con conectar dos interruptores:
- *   PreferenciasDeJuego.obtener(context).setVibracionActiva(valor)
- *   PreferenciasDeJuego.obtener(context).setReducirAnimaciones(valor)
+ * La pantalla de Configuración las cambia con:
+ *   setVibracionActiva(valor), setSonidoActivo(valor), setReducirAnimaciones(valor), setModoTema(modo)
  * Todo el juego ya lee estos valores, así que el cambio se aplica al instante.
  */
+
+/** Cómo se ve la app: igual que el teléfono, siempre claro o siempre oscuro. */
+enum class ModoTema { SISTEMA, CLARO, OSCURO }
+
 class PreferenciasDeJuego private constructor(contexto: Context) {
 
     private val prefs: SharedPreferences =
@@ -24,6 +27,16 @@ class PreferenciasDeJuego private constructor(contexto: Context) {
 
     /** Si el teléfono vibra al acertar, errar, completar, etc. Por defecto sí. */
     val vibracionActiva: StateFlow<Boolean> = _vibracionActiva.asStateFlow()
+
+    private val _sonidoActivo = MutableStateFlow(prefs.getBoolean(SONIDO, true))
+
+    /** Si suenan los efectos (acierto, error, nodo completado, cartas...). Por defecto sí. */
+    val sonidoActivo: StateFlow<Boolean> = _sonidoActivo.asStateFlow()
+
+    private val _modoTema = MutableStateFlow(leerModoTema())
+
+    /** Tema de la app. Por defecto sigue al teléfono. */
+    val modoTema: StateFlow<ModoTema> = _modoTema.asStateFlow()
 
     // Mientras el usuario no lo toque, sigue al sistema: si tiene desactivadas las animaciones
     // del teléfono (Accesibilidad > Quitar animaciones), la app también las reduce.
@@ -38,6 +51,19 @@ class PreferenciasDeJuego private constructor(contexto: Context) {
         _vibracionActiva.value = activa
     }
 
+    fun setSonidoActivo(activo: Boolean) {
+        prefs.edit().putBoolean(SONIDO, activo).apply()
+        _sonidoActivo.value = activo
+    }
+
+    fun setModoTema(modo: ModoTema) {
+        prefs.edit().putString(MODO_TEMA, modo.name).apply()
+        _modoTema.value = modo
+    }
+
+    private fun leerModoTema(): ModoTema =
+        ModoTema.values().firstOrNull { it.name == prefs.getString(MODO_TEMA, null) } ?: ModoTema.SISTEMA
+
     fun setReducirAnimaciones(reducir: Boolean) {
         prefs.edit().putBoolean(REDUCIR_ANIMACIONES, reducir).apply()
         _reducirAnimaciones.value = reducir
@@ -46,6 +72,8 @@ class PreferenciasDeJuego private constructor(contexto: Context) {
     companion object {
         private const val VIBRACION = "vibracion"
         private const val REDUCIR_ANIMACIONES = "reducir_animaciones"
+        private const val SONIDO = "sonido"
+        private const val MODO_TEMA = "modo_tema"
 
         @Volatile
         private var instancia: PreferenciasDeJuego? = null

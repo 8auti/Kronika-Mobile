@@ -1,4 +1,4 @@
-package com.example.kronika
+package com.example.kronika.core.navigation
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
@@ -50,6 +50,8 @@ import com.example.kronika.ui.components.insignias.LigaUi
 import com.example.kronika.ui.ranking.RankingScreen
 import androidx.compose.ui.graphics.Color
 import com.example.kronika.core.navigation.Rutas
+import com.example.kronika.ui.configuracion.AcercaDeScreen
+import com.example.kronika.ui.configuracion.ConfiguracionScreen
 import com.example.kronika.ui.curso.CursoScreen
 import com.example.kronika.ui.racha.RachaScreen
 import com.example.kronika.ui.theme.Azul
@@ -223,7 +225,8 @@ fun AppNavigation() {
                     onCursoClick = { curso ->
                         nav.navigate(Rutas.curso(curso.id, curso.titulo))
                     },
-                    onVerRachaClick = { nav.navigate(Rutas.RACHA) }
+                    onVerRachaClick = { nav.navigate(Rutas.RACHA) },
+                    onAjustesClick = { nav.navigate(Rutas.CONFIGURACION) { launchSingleTop = true } }
                 )
             }
 
@@ -268,7 +271,8 @@ fun AppNavigation() {
                         }
                     },
                     onVerCartas = { nav.navigate(Rutas.PROGRESO_CARTAS) },
-                    onVerLogros = { nav.navigate(Rutas.PROGRESO_LOGROS) }
+                    onVerLogros = { nav.navigate(Rutas.PROGRESO_LOGROS) },
+                    onAjustesClick = { nav.navigate(Rutas.CONFIGURACION) { launchSingleTop = true } }
                 )
             }
             composable(Rutas.PROGRESO_CARTAS) {
@@ -281,17 +285,31 @@ fun AppNavigation() {
                 PerfilScreen(
                     onCerrarSesion = cerrarSesion,
                     onOpcion = { opcion ->
-                        // El alumno no tiene la pestaña Progreso, así que solo el usuario común entra
-                        if (!esAlumno) when (opcion) {
-                            OpcionPerfil.PROGRESO -> nav.navigate(Rutas.PROGRESO) {
+                        when (opcion) {
+                            // La configuración es para todos los roles
+                            OpcionPerfil.CONFIGURACION ->
+                                nav.navigate(Rutas.CONFIGURACION) { launchSingleTop = true }
+                            // El alumno no tiene la pestaña Progreso, así que solo el usuario común entra
+                            OpcionPerfil.PROGRESO -> if (!esAlumno) nav.navigate(Rutas.PROGRESO) {
                                 popUpTo(raiz)
                                 launchSingleTop = true
                             }
-                            OpcionPerfil.INSIGNIAS -> nav.navigate(Rutas.PROGRESO_LOGROS)
-                            else -> Unit // TODO: edición, información personal, configuración
+                            OpcionPerfil.INSIGNIAS -> if (!esAlumno) nav.navigate(Rutas.PROGRESO_LOGROS)
+                            else -> Unit // TODO: edición, información personal
                         }
                     }
                 )
+            }
+
+            // Configuración: sin barra inferior (no pertenece a ninguna pestaña). Atrás vuelve a donde se abrió.
+            composable(Rutas.CONFIGURACION) {
+                ConfiguracionScreen(
+                    onBack = { nav.popBackStack() },
+                    onAcercaDe = { nav.navigate(Rutas.ACERCA_DE) { launchSingleTop = true } }
+                )
+            }
+            composable(Rutas.ACERCA_DE) {
+                AcercaDeScreen(onBack = { nav.popBackStack() })
             }
 
             // Camino de nodos de un curso (CursoActivity)

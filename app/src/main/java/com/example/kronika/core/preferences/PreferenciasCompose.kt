@@ -1,5 +1,6 @@
 package com.example.kronika.core.preferences
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -17,4 +18,15 @@ fun rememberPreferencias(): PreferenciasDeJuego {
 fun rememberReducirAnimaciones(): Boolean {
     val reducir by rememberPreferencias().reducirAnimaciones.collectAsStateWithLifecycle()
     return reducir
+}
+
+/** true si hay que pintar la app en modo oscuro: según la preferencia, o según el teléfono si está en "Sistema". */
+@Composable
+fun rememberModoOscuro(): Boolean {
+    val modo by rememberPreferencias().modoTema.collectAsStateWithLifecycle()
+    return when (modo) {
+        ModoTema.SISTEMA -> isSystemInDarkTheme()
+        ModoTema.CLARO -> false
+        ModoTema.OSCURO -> true
+    }
 }

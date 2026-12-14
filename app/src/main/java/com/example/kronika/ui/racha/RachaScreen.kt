@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -72,13 +71,14 @@ import com.example.kronika.ui.theme.NaranjaClaro
 import com.example.kronika.ui.theme.Superficie
 import com.example.kronika.ui.theme.TextoDeshabilitado
 import com.example.kronika.ui.theme.TextoOscuro
+import com.example.kronika.ui.theme.elegirModo
 import com.example.kronika.ui.theme.TextoSecundario
 
 // ---------- Constantes de diseño ----------
 
 private val RachaFuego = Color(0xFFFF9700)        // naranja de la llama (más intenso que Naranja)
-private val BloqueadoFondo = Color.White          // relleno de un día que todavía no llegó
-private val BloqueadoBorde = Color(0xFFE9ECEF)    // borde de un día que todavía no llegó
+private val BloqueadoFondo: Color get() = Superficie   // relleno de un día que todavía no llegó
+private val BloqueadoBorde: Color get() = elegirModo(Color(0xFFE9ECEF), Color(0xFF373D43))   // borde de un día que todavía no llegó
 
 private val TAM_NODO = 76.dp       // sello + halo
 private val GROSOR_HALO = 4.dp     // el halo claro que rodea al sello

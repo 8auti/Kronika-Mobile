@@ -17,21 +17,27 @@ internal fun PreguntaMultipleChoice(
     reto: Reto,
     seleccion: Int?,
     comprobada: Boolean,
-    onResponder: (Int) -> Unit
+    onResponder: (Int) -> Unit,
+    descartadas: Set<Int> = emptySet(),   // quitadas por una carta: atenuadas y sin poder tocarse
+    falladas: Set<Int> = emptySet(),      // falladas con Otra chance: en rojo
+    revelada: Boolean = false             // Visión: la correcta se ve en verde antes de responder
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         reto.opciones.forEachIndexed { i, texto ->
             val estadoOpcion = when {
-                !comprobada -> EstadoOpcion.NORMAL
-                i == reto.correctaIndex -> EstadoOpcion.CORRECTA
-                i == seleccion -> EstadoOpcion.INCORRECTA
-                else -> EstadoOpcion.ATENUADA
+                comprobada && i == reto.correctaIndex -> EstadoOpcion.CORRECTA
+                comprobada && i == seleccion -> EstadoOpcion.INCORRECTA
+                i in falladas -> EstadoOpcion.INCORRECTA
+                comprobada -> EstadoOpcion.ATENUADA
+                i in descartadas -> EstadoOpcion.ATENUADA
+                revelada && i == reto.correctaIndex -> EstadoOpcion.CORRECTA
+                else -> EstadoOpcion.NORMAL
             }
             OpcionRespuesta(
                 letra = ('A' + i).toString(),
                 texto = texto,
                 estado = estadoOpcion,
-                habilitada = !comprobada,
+                habilitada = !comprobada && i !in descartadas && i !in falladas,
                 onClick = { onResponder(i) }
             )
         }

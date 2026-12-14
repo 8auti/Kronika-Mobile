@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.kronika.core.feedback.Sonido
 import com.example.kronika.data.model.Reto
 import com.example.kronika.data.model.Usuario
+import com.example.kronika.data.repository.ColeccionRepository
 import com.example.kronika.data.repository.ProgresoRepository
 import com.example.kronika.data.repository.RespuestaReto
 import com.example.kronika.data.repository.UsuarioRepository
@@ -22,9 +23,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
 
 private const val PAUSA_ERROR_MS = 900L // cuánto se ven las dos cartas equivocadas antes de taparse
+private const val ESPERA_CARTAS_MS = 4_000L // si las cartas no llegan a tiempo, el duelo empieza sin mazo
 
 // acá solo quedan las acciones, la carga de datos y el guardado.
 //
@@ -39,6 +42,7 @@ class NodoViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
     private val cursoRepo = CursoRepository()
     private val usuarioRepo = UsuarioRepository()
     private val progresoRepo = ProgresoRepository()
+    private val coleccionRepo = ColeccionRepository()
 
     // Un id por cada vez que se abre el nodo: el servidor lo usa para no cobrar dos veces los fallos
     private val intentoId: String = UUID.randomUUID().toString()
@@ -96,6 +100,9 @@ class NodoViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
                     JefeState()
                 }
 
+                // Duelo: las cartas que el jugador puede llevar (si no tiene ninguna, se pelea sin mazo)
+                val disponibles = if (jefeInicial.cola.isNotEmpty()) cartasDelJugador() else emptyList()
+
                 val usuario = obtenerUsuario()
                 // Vidas reales desde el servidor (ya con la regeneración aplicada); si falla, las guardadas
                 val sync = try {
@@ -117,6 +124,8 @@ class NodoViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
                     indicesRetos = validos.map { it.index },
                     lectura = LecturaState(bloques),
                     jefe = jefeInicial,
+                    disponibles = disponibles,
+                    eligiendoMazo = disponibles.isNotEmpty(),
                     vidas = vidas,
                     vidasInfinitas = infinitas,
                     // La lectura no gasta vidas: se puede leer aunque estén en 0
@@ -138,13 +147,59 @@ class NodoViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
     /** Trivia: tocar una opción es responder; el resultado se ve al instante (sin botón "Comprobar"). */
     fun responder(indice: Int) {
         val previo = _estado.value
+        // Mientras se elige el mazo, o sobre una opción quitada o ya fallada, no se responde
+        if (previo.eligiendoMazo || indice in previo.trivia.descartadas || indice in previo.trivia.falladas) return
+
+        // Otra chance: el error no cuesta vida ni se guarda, y se puede volver a elegir
+        val conChance = previo.gastandoOtraChance(indice)
+        if (conChance != null) {
+            _estado.value = conChance
+            _sonidos.tryEmit(Sonido.ERROR)
+            return
+        }
+
         val antes = previo.vidas
         _estado.update { s ->
             if (s.tipoReto != TIPO_TRIVIA || s.comprobada || s.fin != null) s
-            else s.copy(trivia = TriviaState(seleccion = indice)).comprobado()
+            else s.copy(trivia = s.trivia.copy(seleccion = indice)).comprobado()
         }
         sonarResultado(previo)
         if (_estado.value.vidas < antes) reportarFallo()
+    }
+
+    // ---------- Cartas del duelo ----------
+
+    /** El jugador confirma las cartas que lleva (hasta MAZO_MAXIMO). El duelo recién empieza ahora. */
+    fun equipar(ids: Set<String>) {
+        _estado.update { s ->
+            if (!s.eligiendoMazo) s
+            else s.copy(
+                eligiendoMazo = false,
+                mazo = s.disponibles.filter { it.id in ids }.take(MAZO_MAXIMO)
+            )
+        }
+    }
+
+    /** Toca una carta del mazo durante el duelo. */
+    fun usarCarta(id: String) {
+        _estado.update { it.usandoCarta(id) }
+    }
+
+    /** Las cartas que tiene el usuario, de la más fuerte a la más débil. Vacío si falla o tarda demasiado. */
+    private suspend fun cartasDelJugador(): List<CartaEquipada> = try {
+        withTimeoutOrNull(ESPERA_CARTAS_MS) {
+            val catalogo = coleccionRepo.observarCatalogo().first()
+            val obtenidos = coleccionRepo.observarObtenidos().first()
+            catalogo
+                .filter { it.id in obtenidos }
+                .map { it.comoEquipada() }
+                .sortedWith(compareByDescending<CartaEquipada> { it.efecto.ordinal }.thenBy { it.nombre.lowercase() })
+        }.orEmpty()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        android.util.Log.w("Duelo", "No se pudieron cargar las cartas del jugador", e)
+        emptyList()
     }
 
     // ---------- Ordenar ----------

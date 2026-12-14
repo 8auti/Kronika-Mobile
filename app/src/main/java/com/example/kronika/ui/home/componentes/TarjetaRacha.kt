@@ -33,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kronika.R
 import com.example.kronika.ui.theme.Naranja
-import com.example.kronika.ui.theme.TextoSecundario
 
 /**
  * Tarjeta naranja de la racha: llama blanca + días seguidos (`users/{uid}.racha_dias`, 0 si la racha se cortó)
@@ -102,7 +101,7 @@ internal fun TarjetaRacha(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                     contentDescription = "Ver mi racha",
-                    tint = TextoSecundario,
+                    tint = Color(0xFF6C757D), // el botón es blanco en ambos modos
                     modifier = Modifier.size(20.dp)
                 )
             }

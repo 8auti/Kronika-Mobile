@@ -11,7 +11,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.kronika"
+        applicationId = "com.company.kronika"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

@@ -3,7 +3,6 @@ package com.example.kronika.ui.components.insignias
 import androidx.compose.ui.graphics.Color
 import com.example.kronika.ui.theme.Azul
 import com.example.kronika.ui.theme.Naranja
-import com.example.kronika.ui.theme.Rojo
 import com.example.kronika.ui.theme.Violeta
 
 /**

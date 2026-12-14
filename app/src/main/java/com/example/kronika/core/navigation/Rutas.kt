@@ -19,6 +19,10 @@ object Rutas {
     const val PROGRESO_CARTAS = "progreso/cartas"
     const val PROGRESO_LOGROS = "progreso/logros"
 
+    // Configuración: se abre desde la tuerca de Inicio y Progreso y desde Perfil. No está en ninguna pestaña: la barra se oculta sola.
+    const val CONFIGURACION = "configuracion"
+    const val ACERCA_DE = "configuracion/acerca"
+
     // Versión institucional (alumno): pestaña Aulas y el interior de un aula
     const val AULAS = "aulas"
     const val AULA = "aula/{aulaId}/{aulaNombre}"

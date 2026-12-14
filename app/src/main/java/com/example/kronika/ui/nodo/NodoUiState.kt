@@ -18,9 +18,15 @@ enum class FinNodo { COMPLETADA, SIN_VIDAS }
 
 // ---------- Estado propio de cada tipo de nodo ----------
 
-/** Trivia: la opción elegida (todavía sin comprobar). */
+/**
+ * Trivia: la opción elegida (todavía sin comprobar).
+ * Las otras tres son efectos de las cartas del duelo (ver MazoDuelo.kt) y se limpian en cada reto.
+ */
 data class TriviaState(
-    val seleccion: Int? = null
+    val seleccion: Int? = null,
+    val descartadas: Set<Int> = emptySet(),   // opciones quitadas (Descarte, 50/50): no se pueden tocar
+    val falladas: Set<Int> = emptySet(),      // opciones ya falladas con Otra chance: en rojo, no se pueden tocar
+    val revelada: Boolean = false             // Visión: la correcta se ve marcada
 )
 
 /** Una carta del juego de emparejar. Dos cartas son pareja si tienen el mismo `parIndex`. */
@@ -85,6 +91,11 @@ data class NodoUiState(
     val errorGuardado: String? = null,
     val resultado: ResultadoNodo? = null,
     val turno: Int = 0,              // sube en cada reto que se juega (reinicia el estado local de la pantalla)
+
+    // --- Cartas del duelo (solo en jefes) ---
+    val disponibles: List<CartaEquipada> = emptyList(),   // las cartas del jugador que puede llevar
+    val mazo: List<CartaEquipada> = emptyList(),          // las que eligió para este duelo
+    val eligiendoMazo: Boolean = false,                   // true hasta que confirma el mazo
 
     // --- Propio de cada tipo ---
     val trivia: TriviaState = TriviaState(),

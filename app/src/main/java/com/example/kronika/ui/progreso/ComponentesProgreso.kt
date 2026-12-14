@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.example.kronika.ui.theme.elegirModo
 import com.example.kronika.ui.theme.BordeClaro
 import com.example.kronika.ui.theme.Naranja
 import com.example.kronika.ui.theme.TextoDeshabilitado
@@ -92,7 +93,7 @@ internal fun BarraAtras(titulo: String, onBack: () -> Unit) {
 
 // ---------- Carta ----------
 
-private val MarcoCarta = Color(0xFFE3E6EA)
+private val MarcoCarta: Color get() = elegirModo(Color(0xFFE3E6EA), Color(0xFF373D43))
 private const val ALFA_CARTA_BLOQUEADA = 0.3f
 
 /**

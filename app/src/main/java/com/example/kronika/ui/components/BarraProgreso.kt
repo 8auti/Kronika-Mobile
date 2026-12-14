@@ -12,6 +12,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.kronika.ui.theme.GrisClaro
 
 /** Barra de progreso reutilizable (progreso entre 0f y 1f). */
 @Composable
@@ -19,7 +20,7 @@ fun BarraProgreso(
     progreso: Float,
     modifier: Modifier = Modifier,
     colorRelleno: Color = Color(0xFF4F8A5B),
-    colorPista: Color = Color(0xFFE0E0E0),
+    colorPista: Color = GrisClaro,
     alto: Dp = 12.dp
 ) {
     Box(

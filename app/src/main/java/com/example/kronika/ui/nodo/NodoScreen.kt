@@ -21,8 +21,10 @@ import com.example.kronika.ui.nodo.componentes.Mensaje
 import com.example.kronika.ui.nodo.componentes.PanelInferior
 import com.example.kronika.ui.cartas.CartaDesbloqueadaScreen
 import com.example.kronika.core.preferences.rememberReducirAnimaciones
-//import com.example.kronika.core.vibracion.rememberVibracion
+import com.example.kronika.ui.nodo.componentes.BarraMazo
+//import com.example.com.company.com.company.kronika.core.vibracion.rememberVibracion
 import com.example.kronika.ui.nodo.componentes.PantallaFin
+import com.example.kronika.ui.nodo.componentes.SelectorDeMazo
 import com.example.kronika.ui.nodo.tipos.Lectura
 import com.example.kronika.ui.nodo.tipos.PreguntaEmparejar
 import com.example.kronika.ui.nodo.tipos.PreguntaMultipleChoice
@@ -118,9 +120,14 @@ fun NodoActivity(
                 onTocarDerecha = vm::tocarDerecha,
                 onComprobar = vm::comprobar,
                 onContinuar = vm::continuar,
-                onReintentar = vm::reintentar
+                onReintentar = vm::reintentar,
+                onUsarCarta = vm::usarCarta
             )
         }
+    }
+
+    if (estado.eligiendoMazo) {
+        SelectorDeMazo(estado.disponibles, onConfirmar = vm::equipar)
     }
 
     if (confirmarSalida) {
@@ -151,8 +158,9 @@ private fun Juego(
     onTocarDerecha: (Int) -> Unit,
     onComprobar: () -> Unit,
     onContinuar: () -> Unit,
-    onReintentar: () -> Unit
-) {
+    onReintentar: () -> Unit,
+    onUsarCarta: (String) -> Unit,
+    ) {
     val reto = estado.retoActual ?: return
 
     // La consigna del reto va en la cabecera azul
@@ -171,6 +179,14 @@ private fun Juego(
         if (estado.tipo == TIPO_JEFE) {
             // Duelo: el jefe y su vida van arriba de cada reto
             BarraJefe(estado.jefe)
+            if (estado.mazo.isNotEmpty()) {
+                Spacer(Modifier.height(12.dp))
+                BarraMazo(
+                    mazo = estado.mazo,
+                    puedeUsar = estado.tipoReto == TIPO_TRIVIA && !estado.comprobada,
+                    onUsar = onUsarCarta
+                )
+            }
             Spacer(Modifier.height(28.dp))
         }
 
@@ -182,7 +198,10 @@ private fun Juego(
                 reto = reto,
                 seleccion = estado.trivia.seleccion,
                 comprobada = estado.comprobada,
-                onResponder = onResponder
+                onResponder = onResponder,
+                descartadas = estado.trivia.descartadas,
+                falladas = estado.trivia.falladas,
+                revelada = estado.trivia.revelada
             )
         }
 

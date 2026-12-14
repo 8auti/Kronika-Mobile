@@ -3,7 +3,6 @@ package com.example.kronika.ui.curso
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import com.example.kronika.ui.theme.TextoOscuro
-import com.example.kronika.ui.theme.TextoDeshabilitado
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
@@ -71,6 +70,7 @@ import com.example.kronika.ui.nodo.TIPO_TRIVIA
 import kotlin.math.sin
 import com.example.kronika.ui.theme.Azul
 import com.example.kronika.ui.theme.AzulClaro
+import com.example.kronika.ui.theme.elegirModo
 import com.example.kronika.ui.theme.FondoApp
 import com.example.kronika.ui.theme.GrisClaro
 import com.example.kronika.ui.theme.Naranja
@@ -89,7 +89,7 @@ private val ALTO_ULTIMO_CON_TITULO = 134.dp   // último nodo de una unidad, si 
 private val AMPLITUD = 46.dp      // cuánto se desvía cada nodo a la izquierda o a la derecha del centro
 private val ALTO_GLOBITO = 46.dp  // cuánto sobresale hacia arriba el globo "¡Empezar!"
 private val ColorGlobito = Color(0xFFC77700)      // texto del globo "¡Empezar!"
-private val PuntosDelCamino = Color(0xFFC3C8D1)   // puntos grises del tramo que todavía no se recorrió
+private val PuntosDelCamino: Color get() = elegirModo(Color(0xFFC3C8D1), Color(0xFF495057))   // puntos grises del tramo que todavía no se recorrió
 
 private enum class EstadoNodo { COMPLETADO, ACTUAL, BLOQUEADO }
 
@@ -506,7 +506,7 @@ private fun ChipDeEstrellas(cantidad: Int) {
                 Icon(
                     imageVector = Icons.Default.Star,
                     contentDescription = null,
-                    tint = if (i < cantidad) Naranja else GrisClaro,
+                    tint = if (i < cantidad) Naranja else Color(0xFFDEE2E6), // la píldora es blanca en ambos modos
                     modifier = Modifier.size(14.dp)
                 )
             }

@@ -20,9 +20,7 @@ import androidx.compose.ui.unit.sp
 import com.example.kronika.R
 import com.example.kronika.ui.theme.Azul
 import com.example.kronika.ui.theme.Naranja
-import com.example.kronika.ui.theme.NaranjaClaro
 import com.example.kronika.ui.theme.Violeta
-import com.example.kronika.ui.theme.VioletaClaro
 
 /** Una insignia bloqueada se ve apagada pero con su color, para que se note qué viene. */
 private const val ALFA_BLOQUEADA = 0.35f
@@ -38,9 +36,9 @@ private val RachaFuego = Color(0xFFFF9700)   // la misma llama de RachaScreen
 
 private fun paletaDe(dias: Int): PaletaRacha = when {
     dias >= 100 -> PaletaRacha(Color(0xFFE6EEFF), Color(0xFFA9C4FF), Color(0xFF7FA6FF))
-    dias >= 50 -> PaletaRacha(Color(0xFFE2D4FF), VioletaClaro, Violeta)
+    dias >= 50 -> PaletaRacha(Color(0xFFE2D4FF), Color(0xFFCCB4FF), Violeta)
     dias >= 30 -> PaletaRacha(Color(0xFFD6EBFF), Color(0xFF8EC5FF), Azul)
-    else -> PaletaRacha(NaranjaClaro, Naranja, RachaFuego)
+    else -> PaletaRacha(Color(0xFFFFE6B5), Naranja, RachaFuego)
 }
 
 @Composable

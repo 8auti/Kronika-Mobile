@@ -48,8 +48,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.example.kronika.ui.theme.TextoOscuro
-import com.example.kronika.ui.theme.TextoSecundario
 import kotlinx.coroutines.launch
 import kotlin.math.hypot
 import kotlin.math.min
@@ -97,6 +95,10 @@ private fun Rareza.degradeBorde(): List<Color> {
  * - `bloqueada`: se ve apagada, con un candado, y no se puede inclinar.
  * - `animarEntrada`: aparece girando desde un costado y con un pequeño rebote (pantalla de desbloqueo).
  */
+// La cara de la carta es crema en los dos modos, así que su texto no cambia con el tema
+private val TextoCartaOscuro = Color(0xFF212529)
+private val TextoCartaSecundario = Color(0xFF6C757D)
+
 @Composable
 fun CartaInspeccionable(
     nombre: String,
@@ -187,7 +189,7 @@ private fun CaraDeCarta(
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextoOscuro
+                    color = TextoCartaOscuro
                 ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -219,7 +221,7 @@ private fun CaraDeCarta(
                     Icon(
                         Icons.Default.Lock,
                         contentDescription = "Bloqueada",
-                        tint = TextoSecundario,
+                        tint = TextoCartaSecundario,
                         modifier = Modifier.size(40.dp)
                     )
                 }
@@ -235,7 +237,7 @@ private fun CaraDeCarta(
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontSize = 12.sp,
                             fontStyle = FontStyle.Italic,
-                            color = TextoSecundario
+                            color = TextoCartaSecundario
                         ),
                         textAlign = TextAlign.Center,
                         maxLines = 1,
@@ -251,7 +253,7 @@ private fun CaraDeCarta(
                         Icon(
                             imageVector = Icons.Rounded.Star,
                             contentDescription = null,
-                            tint = if (bloqueada) TextoSecundario else rareza.acento,
+                            tint = if (bloqueada) TextoCartaSecundario else rareza.acento,
                             modifier = Modifier.size(16.dp)
                         )
                     }
