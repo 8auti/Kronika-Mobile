@@ -119,7 +119,7 @@ fun ConfiguracionScreen(onBack: () -> Unit, onAcercaDe: () -> Unit) {
 
             // ----- Experiencia de juego -----
             Spacer(Modifier.height(4.dp))
-            EncabezadoSeccion("Experiencia de juego")
+            EncabezadoSeccion("Accesibilidad")
             TarjetaAjustes {
                 FilaInterruptor(
                     titulo = "Sonido",
