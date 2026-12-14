@@ -10,11 +10,12 @@ jobs:
       - name: Checkout del código
         uses: actions/checkout@v4.2.2
 
-      - name: Configurar Java
+      - name: Configurar Java y Caché de Gradle
         uses: actions/setup-java@v4
         with:
           distribution: 'zulu'
           java-version: '11'
+          cache: 'gradle' # <- ESTO activa la caché y reduce el tiempo a más de la mitad
 
       - name: Compilar APK de producción
         run: ./gradlew assembleRelease
