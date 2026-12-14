@@ -31,7 +31,13 @@ jobs:
           
       - name: Auto-incrementar Version Code
         run: |
-          sed -i "s/versionCode = 1/versionCode = ${{ github.run_number }}/g" app/build/gradle.kts || sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" app/build.gradle
+          # Busca cualquier archivo build.gradle o build.gradle.kts en el proyecto
+          ARCHIVO_GRADLE=$(find . -name "build.gradle*" -not -path "*/.*" | grep -v "settings" | head -n 1)
+          echo "Modificando el archivo: $ARCHIVO_GRADLE"
+          
+          # Reemplaza el versionCode 1 por el número de ejecución de GitHub
+          sed -i "s/versionCode = 1/versionCode = ${{ github.run_number }}/g" "$ARCHIVO_GRADLE" || \
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" "$ARCHIVO_GRADLE"
 
       - name: Firebase App Distribution
         uses: wzieba/Firebase-Distribution-Github-Action@v1.7.1
