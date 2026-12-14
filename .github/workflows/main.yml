@@ -17,8 +17,8 @@ jobs:
           java-version: '11'
           cache: 'gradle' # <- ESTO activa la caché y reduce el tiempo a más de la mitad
 
-      - name: Compilar APK de producción
-        run: ./gradlew assembleRelease --no-daemon --parallel --build-cache
+      - name: Compilar APK de debug
+        run: ./gradlew assembleDebug --no-daemon --parallel --build-cache
 
       - name: Detectar ruta exacta del APK generado
         id: encontrar_apk
