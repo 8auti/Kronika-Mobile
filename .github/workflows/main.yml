@@ -28,6 +28,10 @@ jobs:
           echo "El APK se encontró en: $RUTA_APK"
           # Guardamos la ruta en los outputs del paso de GitHub para usarlo después
           echo "apk_path=$RUTA_APK" >> $GITHUB_OUTPUT
+          
+      - name: Auto-incrementar Version Code
+        run: |
+          sed -i "s/versionCode = 1/versionCode = ${{ github.run_number }}/g" app/build/gradle.kts || sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" app/build.gradle
 
       - name: Firebase App Distribution
         uses: wzieba/Firebase-Distribution-Github-Action@v1.7.1
