@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Grifo de Kronika para el splash.
+    El lienzo es más grande que el dibujo (2100 vs ~1200): Android recorta el ícono del splash en un círculo
+    de 2/3 del tamaño, así el grifo entra entero sin que le corte las orejas.
+    Los grupos "grifo" y "ojos" tienen nombre porque los anima ic_splash_grifo_animado.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="2100"
+    android:viewportHeight="2100">
+
+    <!-- Centra el dibujo original (1250 x 1250) en el lienzo -->
+    <group
+        android:translateX="424"
+        android:translateY="423">
+
+        <group
+            android:name="grifo"
+            android:pivotX="626"
+            android:pivotY="627">
+            <path
+                android:fillColor="#F29427"
+                android:pathData="M165 425 C80 380 40 300 55 245 C60 225 90 225 110 235 L265 310 Z" />
+            <path
+                android:fillColor="#F29427"
+                android:pathData="M1085 425 C1170 380 1210 300 1195 245 C1190 225 1160 225 1140 235 L985 310 Z" />
+            <path
+                android:fillColor="#FDB72C"
+                android:pathData="M265 310 C170 305 130 250 112 190 C100 130 130 80 175 80 C210 80 250 115 300 155 L408 250 Z" />
+            <path
+                android:fillColor="#FDB72C"
+                android:pathData="M985 310 C1080 305 1120 250 1138 190 C1150 130 1120 80 1075 80 C1040 80 1000 115 950 155 L842 250 Z" />
+            <path
+                android:fillColor="#FDB72C"
+                android:pathData="M30 735 C60 600 120 470 200 360 C300 260 400 240 410 250 C480 215 550 205 625 205 C700 205 770 215 845 250 C850 240 950 260 1050 360 C1130 470 1190 600 1222 735 C1230 760 1220 772 1190 772 C1185 900 1100 1000 980 1030 C940 1045 900 1045 860 1045 L390 1045 C350 1045 310 1040 270 1030 C150 1000 65 900 70 772 C40 772 25 760 30 735 Z" />
+            <path
+                android:fillColor="#85442B"
+                android:pathData="M120,620 a265,237 0 1,0 530,0 a265,237 0 1,0 -530,0 Z" />
+            <path
+                android:fillColor="#85442B"
+                android:pathData="M600,620 a265,237 0 1,0 530,0 a265,237 0 1,0 -530,0 Z" />
+            <path
+                android:fillColor="#85442B"
+                android:pathData="M520 430 Q625 495 730 430 L730 720 L520 720 Z" />
+            <path
+                android:fillColor="#FBE9C6"
+                android:pathData="M400 845 C360 890 350 940 365 965 C380 985 405 983 425 983 C400 1020 390 1060 400 1085 C420 1120 480 1130 525 1100 C545 1140 590 1175 625 1175 C660 1175 705 1140 725 1100 C770 1130 830 1120 850 1085 C860 1060 850 1020 825 983 C845 983 870 985 885 965 C900 940 890 890 850 845 L625 700 Z" />
+
+            <group
+                android:name="ojos"
+                android:pivotX="625"
+                android:pivotY="634">
+                <path
+                    android:fillColor="#FFFFFF"
+                    android:pathData="M195,634 a175,175 0 1,0 350,0 a175,175 0 1,0 -350,0 Z" />
+                <path
+                    android:fillColor="#FFFFFF"
+                    android:pathData="M705,634 a175,175 0 1,0 350,0 a175,175 0 1,0 -350,0 Z" />
+                <path
+                    android:fillColor="#6B2F1E"
+                    android:pathData="M265,640 a125,125 0 1,0 250,0 a125,125 0 1,0 -250,0 Z" />
+                <path
+                    android:fillColor="#6B2F1E"
+                    android:pathData="M737,640 a125,125 0 1,0 250,0 a125,125 0 1,0 -250,0 Z" />
+                <path
+                    android:fillColor="#FFFFFF"
+                    android:pathData="M274,590 a48,48 0 1,0 96,0 a48,48 0 1,0 -96,0 Z" />
+                <path
+                    android:fillColor="#FFFFFF"
+                    android:pathData="M740,590 a48,48 0 1,0 96,0 a48,48 0 1,0 -96,0 Z" />
+            </group>
+
+            <path
+                android:fillColor="#FDB72C"
+                android:pathData="M515 760 C540 710 590 672 625 672 C660 672 710 710 738 760 C725 850 680 930 625 930 C570 930 528 850 515 760 Z" />
+            <path
+                android:fillColor="#C8413A"
+                android:pathData="M537 775 L625 805 L716 775 C704 850 670 895 625 895 C580 895 548 850 537 775 Z" />
+            <path
+                android:fillColor="#FF6F6F"
+                android:pathData="M568 848 C582 818 668 818 684 848 C670 882 650 895 625 895 C600 895 582 882 568 848 Z" />
+        </group>
+    </group>
+</vector>

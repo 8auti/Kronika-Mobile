@@ -45,7 +45,8 @@ private val CAPA_DELANTERA = listOf(
 internal fun Nubes(
     color: Color,
     modifier: Modifier = Modifier,
-    animar: Boolean = true
+    animar: Boolean = true,
+    colorBorde: Color? = null   // si es null, se deriva de `color` (más claro)
 ) {
     val transicion = rememberInfiniteTransition(label = "nubes")
     val flote = transicion.animateFloat(
@@ -58,7 +59,7 @@ internal fun Nubes(
     Canvas(modifier) {
         // Se lee aquí dentro: las nubes se mueven sin recomponer
         val f = if (animar) flote.value * 2f - 1f else 0f   // -1..1
-        val borde = lerp(color, Color.White, 0.28f)
+        val borde = colorBorde ?: lerp(color, Color.White, 0.28f)
         val grosor = 2.5.dp.toPx()
 
         capa(CAPA_TRASERA, lerp(color, Color.White, 0.12f), borde, grosor, dy = f * 3.dp.toPx(), baseDesde = 0.9f)

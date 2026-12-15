@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Animación corta del splash (menos de 1 s; Android 12+ no deja más):
+      1) el grifo aparece con un pequeño rebote (0 - 450 ms)
+      2) parpadea una vez (520 - 770 ms)
+-->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:drawable="@drawable/ic_splash_grifo">
+
+    <target android:name="grifo">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="0.6"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:duration="450"
+                    android:interpolator="@android:interpolator/overshoot" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="0.6"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:duration="450"
+                    android:interpolator="@android:interpolator/overshoot" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="ojos">
+        <aapt:attr name="android:animation">
+            <set android:ordering="sequentially">
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:startOffset="520"
+                    android:valueFrom="1"
+                    android:valueTo="0.08"
+                    android:valueType="floatType"
+                    android:duration="110"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="0.08"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:duration="140"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

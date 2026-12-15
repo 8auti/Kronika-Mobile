@@ -16,13 +16,14 @@ internal const val MAZO_MAXIMO = 1
 enum class EfectoCarta(
     val titulo: String,
     val descripcion: String,
+    val resumen: String,              // frase corta para la hoja "Mis cartas"
     val pasivo: Boolean = false,      // se activa sola, no hay que tocarla
     val opcionesQueQuita: Int = 0
 ) {
-    DESCARTE("Descarte", "Quita una opción incorrecta.", opcionesQueQuita = 1),
-    OTRA_CHANCE("Otra chance", "Se activa sola: perdonás el primer error de una pregunta, sin perder vida.", pasivo = true),
-    CINCUENTA("50/50", "Quita dos opciones incorrectas.", opcionesQueQuita = 2),
-    VISION("Visión", "Marca la opción correcta.")
+    DESCARTE("Descarte", "Quita una opción incorrecta.", "Elimina 1 opción incorrecta", opcionesQueQuita = 1),
+    OTRA_CHANCE("Otra chance", "Se activa sola: perdonás el primer error de una pregunta, sin perder vida.", "Se activa sola: perdona tu primer error", pasivo = true),
+    CINCUENTA("50/50", "Quita dos opciones incorrectas.", "Quita 2 opciones incorrectas", opcionesQueQuita = 2),
+    VISION("Visión", "Marca la opción correcta.", "Te muestra la respuesta correcta")
 }
 
 /** Misma lectura de la rareza que `Rareza.desde`, pero con texto para no depender de ese paquete. */
@@ -42,11 +43,12 @@ data class CartaEquipada(
     val nombre: String,
     val imagenUrl: String,
     val efecto: EfectoCarta,
-    val usada: Boolean = false
+    val usada: Boolean = false,
+    val rareza: String = ""            // el texto de Firestore; se lee con `Rareza.desde`
 )
 
 internal fun Coleccionable.comoEquipada() =
-    CartaEquipada(id = id, nombre = nombreVisible, imagenUrl = imagenUrl, efecto = efectoDeRareza(rareza))
+    CartaEquipada(id = id, nombre = nombreVisible, imagenUrl = imagenUrl, efecto = efectoDeRareza(rareza), rareza = rareza)
 
 private fun List<CartaEquipada>.conUsada(id: String) = map { if (it.id == id) it.copy(usada = true) else it }
 

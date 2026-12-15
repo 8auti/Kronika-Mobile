@@ -40,9 +40,11 @@ import com.example.kronika.ui.progreso.MisCartasScreen
 import com.example.kronika.ui.progreso.MisLogrosScreen
 import com.example.kronika.ui.progreso.ProgresoScreen
 import com.example.kronika.ui.home.HomeScreen
+import com.example.kronika.ui.home.TodosLosCursosScreen
 import com.example.kronika.ui.inicio.InicioScreen
 import com.example.kronika.core.session.SesionViewModel
 import com.example.kronika.ui.nodo.NodoActivity
+import com.example.kronika.ui.perfil.EditarPerfilScreen
 import com.example.kronika.ui.perfil.OpcionPerfil
 import com.example.kronika.ui.perfil.PerfilScreen
 import com.example.kronika.ui.ranking.AscensoLigaScreen
@@ -226,7 +228,16 @@ fun AppNavigation() {
                         nav.navigate(Rutas.curso(curso.id, curso.titulo))
                     },
                     onVerRachaClick = { nav.navigate(Rutas.RACHA) },
+                    onVerTodosClick = { nav.navigate(Rutas.TODOS_LOS_CURSOS) { launchSingleTop = true } },
                     onAjustesClick = { nav.navigate(Rutas.CONFIGURACION) { launchSingleTop = true } }
+                )
+            }
+
+            // Todos los cursos: sin barra inferior. Atrás vuelve a Inicio o a Progreso, según desde dónde se abrió.
+            composable(Rutas.TODOS_LOS_CURSOS) {
+                TodosLosCursosScreen(
+                    onBack = { nav.popBackStack() },
+                    onCursoClick = { curso -> nav.navigate(Rutas.curso(curso.id, curso.titulo)) }
                 )
             }
 
@@ -264,12 +275,7 @@ fun AppNavigation() {
             composable(Rutas.PROGRESO) {
                 ProgresoScreen(
                     onCursoClick = { curso -> nav.navigate(Rutas.curso(curso.id, curso.titulo)) },
-                    onVerCursos = {
-                        nav.navigate(Rutas.HOME) {
-                            popUpTo(raiz)
-                            launchSingleTop = true
-                        }
-                    },
+                    onVerCursos = { nav.navigate(Rutas.TODOS_LOS_CURSOS) { launchSingleTop = true } },
                     onVerCartas = { nav.navigate(Rutas.PROGRESO_CARTAS) },
                     onVerLogros = { nav.navigate(Rutas.PROGRESO_LOGROS) },
                     onAjustesClick = { nav.navigate(Rutas.CONFIGURACION) { launchSingleTop = true } }
@@ -295,10 +301,17 @@ fun AppNavigation() {
                                 launchSingleTop = true
                             }
                             OpcionPerfil.INSIGNIAS -> if (!esAlumno) nav.navigate(Rutas.PROGRESO_LOGROS)
-                            else -> Unit // TODO: edición, información personal
+                            // El lápiz de la foto y "Información personal" abren la misma pantalla de edición
+                            OpcionPerfil.EDITAR, OpcionPerfil.INFO_PERSONAL ->
+                                nav.navigate(Rutas.EDITAR_PERFIL) { launchSingleTop = true }
                         }
                     }
                 )
+            }
+
+            // Editar perfil: sin barra inferior. Atrás vuelve al perfil.
+            composable(Rutas.EDITAR_PERFIL) {
+                EditarPerfilScreen(onBack = { nav.popBackStack() })
             }
 
             // Configuración: sin barra inferior (no pertenece a ninguna pestaña). Atrás vuelve a donde se abrió.

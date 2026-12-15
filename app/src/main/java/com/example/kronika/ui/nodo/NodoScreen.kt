@@ -21,7 +21,8 @@ import com.example.kronika.ui.nodo.componentes.Mensaje
 import com.example.kronika.ui.nodo.componentes.PanelInferior
 import com.example.kronika.ui.cartas.CartaDesbloqueadaScreen
 import com.example.kronika.core.preferences.rememberReducirAnimaciones
-import com.example.kronika.ui.nodo.componentes.BarraMazo
+import com.example.kronika.ui.nodo.componentes.AnimacionUsoCarta
+import com.example.kronika.ui.nodo.componentes.HojaDeMazo
 //import com.example.com.company.com.company.kronika.core.vibracion.rememberVibracion
 import com.example.kronika.ui.nodo.componentes.PantallaFin
 import com.example.kronika.ui.nodo.componentes.SelectorDeMazo
@@ -121,7 +122,13 @@ fun NodoActivity(
                 onComprobar = vm::comprobar,
                 onContinuar = vm::continuar,
                 onReintentar = vm::reintentar,
-                onUsarCarta = vm::usarCarta
+                onUsarCarta = vm::usarCarta,
+                reducirAnimaciones = reducirAnimaciones,
+                // Sonido y vibración de la animación de usar una carta
+                onSonido = { sonido, velocidad ->
+                    efectos.reproducir(sonido, velocidad = velocidad)
+                    vibracion.vibrar(sonido)
+                }
             )
         }
     }
@@ -160,7 +167,9 @@ private fun Juego(
     onContinuar: () -> Unit,
     onReintentar: () -> Unit,
     onUsarCarta: (String) -> Unit,
-    ) {
+    reducirAnimaciones: Boolean,
+    onSonido: (Sonido, Float) -> Unit
+) {
     val reto = estado.retoActual ?: return
 
     // La consigna del reto va en la cabecera azul
@@ -170,23 +179,37 @@ private fun Juego(
         else -> reto.texto
     }
 
+    // Duelo: las cartas se ven y se usan desde la hoja "Mis cartas" (botón de mazo a la izquierda de abajo)
+    val hayMazo = estado.tipo == TIPO_JEFE && estado.mazo.isNotEmpty()
+    var mostrandoMazo by rememberSaveable { mutableStateOf(false) }
+    // La carta que se está usando ahora mismo (mientras dura la animación); null = ninguna
+    var cartaEnUso by remember { mutableStateOf<CartaEquipada?>(null) }
+    // Por qué no se puede usar una carta ahora mismo (null = se puede)
+    val motivoNoUsable = when {
+        estado.tipoReto != TIPO_TRIVIA -> "Las cartas se usan en las preguntas de opción múltiple"
+        estado.comprobada -> "Ya respondiste esta pregunta"
+        else -> null
+    }
+
     MarcoNodo(
         estado = estado,
         titulo = titulo,
         onCerrar = onCerrar,
-        pie = { PanelInferior(estado, onComprobar, onContinuar, onReintentar) }
+        pie = {
+            PanelInferior(
+                estado = estado,
+                onComprobar = onComprobar,
+                onContinuar = onContinuar,
+                onReintentar = onReintentar,
+                onAbrirMazo = if (hayMazo) ({ mostrandoMazo = true }) else null,
+                cartasLibres = estado.mazo.count { !it.usada },
+                mazoResaltado = motivoNoUsable == null && estado.mazo.any { !it.usada && !it.efecto.pasivo }
+            )
+        }
     ) {
         if (estado.tipo == TIPO_JEFE) {
             // Duelo: el jefe y su vida van arriba de cada reto
             BarraJefe(estado.jefe)
-            if (estado.mazo.isNotEmpty()) {
-                Spacer(Modifier.height(12.dp))
-                BarraMazo(
-                    mazo = estado.mazo,
-                    puedeUsar = estado.tipoReto == TIPO_TRIVIA && !estado.comprobada,
-                    onUsar = onUsarCarta
-                )
-            }
             Spacer(Modifier.height(28.dp))
         }
 
@@ -207,5 +230,30 @@ private fun Juego(
 
         // Pista mientras se juega y resultado al comprobar
         TextoAyuda(estado, reto)
+    }
+
+    if (mostrandoMazo && hayMazo) {
+        HojaDeMazo(
+            mazo = estado.mazo,
+            motivoNoUsable = motivoNoUsable,
+            // Al usar una carta no se aplica enseguida: primero la animación, que aplica el efecto en su momento
+            onUsar = { carta -> cartaEnUso = carta },
+            onCerrar = { mostrandoMazo = false }
+        )
+    }
+
+    cartaEnUso?.let { carta ->
+        key(carta.id) {
+            AnimacionUsoCarta(
+                carta = carta,
+                reducirAnimaciones = reducirAnimaciones,
+                onPresentada = { onSonido(Sonido.CARTA_DESBLOQUEADA, 1f) },
+                onImpacto = {
+                    onUsarCarta(carta.id)
+                    onSonido(Sonido.ESTRELLA, 1.5f)
+                },
+                onTerminar = { cartaEnUso = null }
+            )
+        }
     }
 }

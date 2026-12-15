@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -36,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -54,80 +51,6 @@ import com.example.kronika.ui.theme.Naranja
 import com.example.kronika.ui.theme.Superficie
 import com.example.kronika.ui.theme.TextoDeshabilitado
 import com.example.kronika.ui.theme.TextoSecundario
-
-// ============================================================
-//  Durante el duelo: una fila de "chips" con las cartas elegidas
-// ============================================================
-
-/** Las cartas del duelo. `puedeUsar` es false cuando la pregunta actual no es de opción múltiple. */
-@Composable
-internal fun BarraMazo(
-    mazo: List<CartaEquipada>,
-    puedeUsar: Boolean,
-    onUsar: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        mazo.forEach { carta ->
-            val activa = puedeUsar && !carta.usada && !carta.efecto.pasivo
-            ChipDeCarta(
-                carta = carta,
-                activa = activa,
-                modifier = Modifier.weight(1f),
-                onClick = { onUsar(carta.id) }
-            )
-        }
-        // Si hay menos de 3, las celdas vacías evitan que los chips se estiren
-        repeat(MAZO_MAXIMO - mazo.size) { Spacer(Modifier.weight(1f)) }
-    }
-}
-
-@Composable
-private fun ChipDeCarta(
-    carta: CartaEquipada,
-    activa: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    val forma = RoundedCornerShape(12.dp)
-    // Naranja = se puede tocar ahora, o una pasiva que sigue lista
-    val resaltada = !carta.usada && (activa || carta.efecto.pasivo)
-    Row(
-        modifier = modifier
-            .alpha(if (carta.usada) 0.35f else 1f)
-            .clip(forma)
-            .background(Superficie)
-            .border(1.5.dp, if (resaltada) Naranja else BordeClaro, forma)
-            .clickable(enabled = activa, onClick = onClick)
-            .padding(horizontal = 6.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        AsyncImage(
-            model = carta.imagenUrl,
-            contentDescription = carta.nombre,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.size(30.dp).clip(CircleShape).background(BordeClaro)
-        )
-        Spacer(Modifier.width(6.dp))
-        Column {
-            Text(
-                text = carta.efecto.titulo,
-                style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp, color = TextoSecundario),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = when {
-                    carta.usada -> "Usada"
-                    carta.efecto.pasivo -> "Automática"
-                    else -> "Tocá"
-                },
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp, color = TextoDeshabilitado),
-                maxLines = 1
-            )
-        }
-    }
-}
 
 // ============================================================
 //  Antes del duelo: elegir hasta MAZO_MAXIMO cartas

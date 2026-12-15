@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
@@ -16,6 +17,7 @@ import androidx.compose.ui.unit.sp
 import com.example.kronika.data.model.Reto
 import com.example.kronika.ui.nodo.NodoUiState
 import com.example.kronika.ui.nodo.TIPO_EMPAREJAR
+import com.example.kronika.ui.nodo.TIPO_JEFE
 import com.example.kronika.ui.nodo.TIPO_ORDENAR
 import com.example.kronika.ui.nodo.TIPO_TRIVIA
 import com.example.kronika.ui.nodo.sinVidas
@@ -38,13 +40,29 @@ internal fun PanelInferior(
     estado: NodoUiState,
     onComprobar: () -> Unit,
     onContinuar: () -> Unit,
-    onReintentar: () -> Unit
+    onReintentar: () -> Unit,
+    // Solo en el duelo con jefe: el botón de mazo a la izquierda (null = sin botón)
+    onAbrirMazo: (() -> Unit)? = null,
+    cartasLibres: Int = 0,
+    mazoResaltado: Boolean = false
 ) {
+    val botonMazo: (@Composable () -> Unit)? =
+        if (onAbrirMazo == null) {
+            null
+        } else {
+            val contenido: @Composable () -> Unit = {
+                BotonMazo(libres = cartasLibres, resaltado = mazoResaltado, onClick = onAbrirMazo)
+            }
+            contenido
+        }
+
     if (!estado.comprobada) {
         if (estado.tipoReto == TIPO_ORDENAR) {
-            BotonInferior(texto = "Comprobar", habilitado = true, onClick = onComprobar)
+            BotonInferior(texto = "Comprobar", habilitado = true, onClick = onComprobar, inicio = botonMazo)
         } else {
-            BotonInferior(texto = "Continuar", habilitado = false, onClick = {})
+            // En el duelo, una trivia sin responder pide elegir; en lo demás queda el "Continuar" apagado
+            val texto = if (estado.tipo == TIPO_JEFE && estado.tipoReto == TIPO_TRIVIA) "Elige una respuesta" else "Continuar"
+            BotonInferior(texto = texto, habilitado = false, onClick = {}, inicio = botonMazo)
         }
         return
     }
@@ -57,7 +75,8 @@ internal fun PanelInferior(
         texto = if (puedeReintentar) "Reintentar" else "Continuar",
         habilitado = true,
         color = if (correcta) Verde else Rojo,
-        onClick = if (puedeReintentar) onReintentar else onContinuar
+        onClick = if (puedeReintentar) onReintentar else onContinuar,
+        inicio = botonMazo
     )
 }
 
@@ -108,36 +127,62 @@ private fun resultado(estado: NodoUiState, reto: Reto): Pair<String, String> {
     return prefijo to resto
 }
 
-/** Botón ancho de abajo (píldora). Naranja por defecto; gris si está deshabilitado. También lo usa la lectura. */
+/**
+ * Barra de abajo: el botón ancho (píldora) y, opcionalmente, algo a su izquierda (`inicio`), como el botón de
+ * mazo del duelo. Naranja por defecto; gris si está deshabilitado. También lo usa la lectura.
+ */
 @Composable
 internal fun BotonInferior(
     texto: String,
     habilitado: Boolean,
     onClick: () -> Unit,
-    color: Color = Naranja
+    color: Color = Naranja,
+    inicio: (@Composable () -> Unit)? = null
 ) {
-    Box(
-        Modifier
+    Row(
+        modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(start = 15.dp, end = 15.dp, top = 16.dp, bottom = 24.dp)
+            .padding(start = 15.dp, end = 15.dp, top = 16.dp, bottom = 24.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Button(
+        inicio?.invoke()
+        BotonPildora(
+            texto = texto,
+            habilitado = habilitado,
             onClick = onClick,
-            enabled = habilitado,
-            shape = RoundedCornerShape(50),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = color,
-                contentColor = Color.White,
-                disabledContainerColor = GrisClaro,
-                disabledContentColor = TextoDeshabilitado
-            ),
-            modifier = Modifier.fillMaxWidth().height(54.dp)
-        ) {
-            Text(
-                text = texto,
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            )
-        }
+            color = color,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+/** El botón en sí: píldora de 54dp de alto, con el texto grande y en negrita. */
+@Composable
+internal fun BotonPildora(
+    texto: String,
+    habilitado: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    color: Color = Naranja
+) {
+    Button(
+        onClick = onClick,
+        enabled = habilitado,
+        shape = RoundedCornerShape(50),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = color,
+            contentColor = Color.White,
+            disabledContainerColor = GrisClaro,
+            disabledContentColor = TextoDeshabilitado
+        ),
+        modifier = modifier.fillMaxWidth().height(54.dp)
+    ) {
+        Text(
+            text = texto,
+            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 22.sp, fontWeight = FontWeight.Bold),
+            maxLines = 1
+        )
     }
 }

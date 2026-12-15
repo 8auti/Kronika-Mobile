@@ -114,7 +114,7 @@ private fun ContenidoPerfil(
 
         FilaOpcion(
             titulo = "Información personal",
-            subtitulo = "Edita tus datos y foto de perfil",
+            subtitulo = "Cambia tu nombre, ícono y contraseña",
             icono = Icons.Default.Person,
             colorFondo = elegirModo(Color(0xFFDCEBFF), PaletaOscura.azulClaro),
             colorIcono = Color(0xFF2F80ED),
@@ -287,7 +287,7 @@ private fun ChipPlan(esPremium: Boolean) {
 
 /** Foto de perfil; si no hay, muestra la inicial del nombre. */
 @Composable
-private fun Avatar(usuario: Usuario, modifier: Modifier = Modifier) {
+internal fun Avatar(usuario: Usuario, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .clip(CircleShape)

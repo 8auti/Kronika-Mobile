@@ -36,7 +36,7 @@ fun HomeScreen(
     vm: HomeViewModel = viewModel(),
     onNotificacionesClick: () -> Unit = {},   // TODO: todavía no hay pantalla de notificaciones
     onAjustesClick: () -> Unit = {},
-    onVerTodosClick: () -> Unit = {},         // TODO: todavía no hay lista completa de cursos
+    onVerTodosClick: () -> Unit = {},
     onVerRachaClick: () -> Unit = {}          // TODO: todavía no hay pantalla de racha
 ) {
     val estado by vm.estado.collectAsStateWithLifecycle()
