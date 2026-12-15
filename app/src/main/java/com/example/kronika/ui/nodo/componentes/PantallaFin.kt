@@ -50,6 +50,7 @@ import com.example.kronika.ui.theme.Naranja
 import com.example.kronika.ui.theme.Rojo
 import com.example.kronika.ui.theme.TextoOscuro
 import com.example.kronika.ui.theme.TextoSecundario
+import com.example.kronika.ui.vidas.InfoSinVidas
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -524,12 +525,7 @@ private fun PantallaSinVidas(
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(8.dp))
-        Text(
-            text = "Volvé a intentarlo cuando recuperes vidas, o pasate a Premium para tener vidas infinitas.",
-            style = MaterialTheme.typography.bodyLarge,
-            color = TextoSecundario,
-            textAlign = TextAlign.Center
-        )
+        InfoSinVidas()
 
         when {
             estado.guardando -> {

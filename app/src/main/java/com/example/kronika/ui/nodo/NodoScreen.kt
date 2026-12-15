@@ -15,6 +15,7 @@ import com.example.kronika.core.feedback.Sonido
 import com.example.kronika.core.feedback.rememberEfectosDeSonido
 import com.example.kronika.core.feedback.rememberVibracion
 import com.example.kronika.ui.nodo.componentes.BarraJefe
+import com.example.kronika.ui.nodo.componentes.EscudoOtraChance
 import com.example.kronika.ui.nodo.componentes.MarcoNodo
 import com.example.kronika.ui.nodo.componentes.TextoAyuda
 import com.example.kronika.ui.nodo.componentes.Mensaje
@@ -54,6 +55,16 @@ fun NodoActivity(
     }
     var confirmarSalida by rememberSaveable { mutableStateOf(false) }
     var viendoCartas by rememberSaveable { mutableStateOf(false) }   // ya pasó a la pantalla de cartas ganadas
+
+    // Escudo de "Otra chance": cada vez que se gasta una, el ViewModel avisa y se reinicia la animación
+    var escudo by remember { mutableIntStateOf(0) }
+    var mostrarEscudo by remember { mutableStateOf(false) }
+    LaunchedEffect(vm) {
+        vm.otraChance.collect {
+            escudo++
+            mostrarEscudo = true
+        }
+    }
 
     val enJuego = !estado.cargando && estado.error == null &&
             estado.fin == null && estado.hayContenido
@@ -131,10 +142,25 @@ fun NodoActivity(
                 }
             )
         }
+
+        // Por encima de todo el juego; no bloquea los toques
+        if (mostrarEscudo) {
+            key(escudo) {
+                EscudoOtraChance(
+                    reducirAnimaciones = reducirAnimaciones,
+                    onTerminado = { mostrarEscudo = false }
+                )
+            }
+        }
     }
 
     if (estado.eligiendoMazo) {
-        SelectorDeMazo(estado.disponibles, onConfirmar = vm::equipar)
+        SelectorDeMazo(
+            disponibles = estado.disponibles,
+            maximo = estado.mazoMaximo,
+            preguntas = estado.retos.size,
+            onConfirmar = vm::equipar
+        )
     }
 
     if (confirmarSalida) {

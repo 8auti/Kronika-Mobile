@@ -17,6 +17,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 fun LoginScreen(
     onLoginExitoso: () -> Unit,
     onIrARegistro: () -> Unit,
+    onOlvideContrasena: () -> Unit,
     vm: AuthViewModel = viewModel()
 ) {
     var email by rememberSaveable { mutableStateOf("") }
@@ -41,9 +42,13 @@ fun LoginScreen(
             habilitado = !estado.cargando
         )
 
+        TextButton(onClick = onOlvideContrasena, enabled = !estado.cargando) {
+            Text("¿Olvidaste tu contraseña?")
+        }
+
         MensajeError(estado.error)
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(12.dp))
         BotonAuth(texto = "Iniciar sesión", cargando = estado.cargando) {
             vm.login(email, password, onLoginExitoso)
         }

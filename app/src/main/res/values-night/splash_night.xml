@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mismo fondo que la app (oscuro) -->
+    <color name="splash_fondo">#212529</color>
+</resources>

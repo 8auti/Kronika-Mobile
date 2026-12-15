@@ -7,9 +7,11 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.foundation.layout.height
 import com.example.kronika.core.feedback.Sonido
 import com.example.kronika.core.feedback.rememberEfectosDeSonido
@@ -44,6 +46,9 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,6 +67,8 @@ import com.example.kronika.ui.theme.AzulClaro
 import com.example.kronika.ui.theme.BordeClaro
 import com.example.kronika.ui.theme.FondoApp
 import com.example.kronika.ui.theme.GrisClaro
+import com.example.kronika.ui.theme.Rojo
+import com.example.kronika.ui.theme.RojoClaro
 import com.example.kronika.ui.theme.Superficie
 import com.example.kronika.ui.theme.TextoOscuro
 import com.example.kronika.ui.theme.TextoSecundario
@@ -74,12 +81,19 @@ import com.example.kronika.ui.theme.VioletaClaro
  * el juego ya lee esos valores, así que el cambio se aplica al instante.
  */
 @Composable
-fun ConfiguracionScreen(onBack: () -> Unit, onAcercaDe: () -> Unit) {
+fun ConfiguracionScreen(
+    onBack: () -> Unit,
+    onAcercaDe: () -> Unit,
+    onPremium: () -> Unit,
+    onCuentaEliminada: () -> Unit
+) {
     val preferencias = rememberPreferencias()
     val modoTema by preferencias.modoTema.collectAsStateWithLifecycle()
     val sonido by preferencias.sonidoActivo.collectAsStateWithLifecycle()
     val vibracion by preferencias.vibracionActiva.collectAsStateWithLifecycle()
     val reducirAnimaciones by preferencias.reducirAnimaciones.collectAsStateWithLifecycle()
+
+    var mostrarEliminar by remember { mutableStateOf(false) }
 
     // Para que al activar sonido o vibración se note enseguida cómo se siente
     val efectos = rememberEfectosDeSonido()
@@ -93,7 +107,7 @@ fun ConfiguracionScreen(onBack: () -> Unit, onAcercaDe: () -> Unit) {
                 .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 16.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 40.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // ----- Apariencia -----
@@ -160,7 +174,7 @@ fun ConfiguracionScreen(onBack: () -> Unit, onAcercaDe: () -> Unit) {
 
             Text(
                 text = "Por defecto, las animaciones siguen lo que tengas configurado en el sistema " +
-                    "(Accesibilidad > Quitar animaciones). Si cambias esta opción, se usa tu elección.",
+                        "(Accesibilidad > Quitar animaciones). Si cambias esta opción, se usa tu elección.",
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, color = TextoSecundario),
                 modifier = Modifier.padding(horizontal = 4.dp)
             )
@@ -178,7 +192,37 @@ fun ConfiguracionScreen(onBack: () -> Unit, onAcercaDe: () -> Unit) {
                     onClick = onAcercaDe
                 )
             }
+
+            // ----- Cuenta -----
+            Spacer(Modifier.height(4.dp))
+            EncabezadoSeccion("Cuenta")
+            TarjetaAjustes {
+                FilaNavegacion(
+                    titulo = "Premium",
+                    descripcion = "Vidas infinitas, cursos anticipados y más",
+                    icono = Icons.Default.WorkspacePremium,
+                    colorFondo = NaranjaClaro,
+                    colorIcono = Naranja,
+                    onClick = onPremium
+                )
+                Divisor()
+                FilaNavegacion(
+                    titulo = "Eliminar mi cuenta",
+                    descripcion = "Borra tu perfil, progreso y cartas para siempre",
+                    icono = Icons.Default.DeleteForever,
+                    colorFondo = RojoClaro,
+                    colorIcono = Rojo,
+                    onClick = { mostrarEliminar = true }
+                )
+            }
         }
+    }
+
+    if (mostrarEliminar) {
+        DialogoEliminarCuenta(
+            onCancelar = { mostrarEliminar = false },
+            onEliminada = onCuentaEliminada
+        )
     }
 }
 

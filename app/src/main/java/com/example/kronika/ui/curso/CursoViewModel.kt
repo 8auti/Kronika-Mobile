@@ -7,6 +7,7 @@ import com.example.kronika.data.model.Nodo
 import com.example.kronika.data.repository.NodoProgreso
 import com.example.kronika.data.repository.ProgresoRepository
 import com.example.kronika.data.repository.UsuarioRepository
+import com.example.kronika.ui.components.mensajeAmigable
 import com.google.firebase.auth.FirebaseAuth
 import com.kronika.app.data.repository.CursoRepository
 import kotlinx.coroutines.CancellationException
@@ -93,7 +94,7 @@ class CursoViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
         _estado.value = CursoUiState.Cargando
         viewModelScope.launch {
             repo.observarNodos(cursoId) // ya viene ordenado por "orden"
-                .catch { _estado.value = CursoUiState.Error(it.message ?: "Error al cargar nodos") }
+                .catch { _estado.value = CursoUiState.Error(mensajeAmigable(it, "No pudimos cargar el curso.")) }
                 .collect { _estado.value = CursoUiState.Exito(it) }
         }
     }

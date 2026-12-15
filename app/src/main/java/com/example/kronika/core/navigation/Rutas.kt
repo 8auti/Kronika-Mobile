@@ -3,8 +3,10 @@ package com.example.kronika.core.navigation
 import android.net.Uri
 
 object Rutas {
+    const val ONBOARDING = "onboarding"
     const val LOGIN = "login"
     const val REGISTRO = "registro"
+    const val RECUPERAR = "recuperar"
 
     // Arranque: espera el rol del usuario y lo manda a su lugar (alumno -> AULAS, el resto -> HOME)
     const val INICIO = "inicio"
@@ -23,6 +25,7 @@ object Rutas {
     // Configuración: se abre desde la tuerca de Inicio y Progreso y desde Perfil. No está en ninguna pestaña: la barra se oculta sola.
     const val EDITAR_PERFIL = "perfil/editar"
     const val CONFIGURACION = "configuracion"
+    const val PREMIUM = "premium"
     const val ACERCA_DE = "configuracion/acerca"
 
     // Versión institucional (alumno): pestaña Aulas y el interior de un aula

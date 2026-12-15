@@ -1,22 +1,48 @@
 name: Manual Firebase Distribution
 
 on:
-  workflow_dispatch: # Esto te permite ejecutar el flujo manualmente desde la pestaña "Actions" en GitHub
+  workflow_dispatch:
 
 jobs:
   distribute:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout del código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.2.2
 
-      # IMPORTANTE: Aquí antes debes agregar tus pasos para compilar (build) el APK o IPA.
-      # Si ya los tienes en otro archivo, ponlos aquí arriba.
+      - name: Configurar Java y Caché de Gradle
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '11'
+          cache: 'gradle' # <- ESTO activa la caché y reduce el tiempo a más de la mitad
+
+      - name: Compilar APK de debug
+        run: ./gradlew assembleDebug --no-daemon --parallel --build-cache
+
+      - name: Detectar ruta exacta del APK generado
+        id: encontrar_apk
+        run: |
+          # Busca cualquier archivo .apk dentro de la carpeta de outputs y toma el primero que encuentre
+          RUTA_APK=$(find app/build/outputs/apk/ -name "*.apk" | head -n 1)
+          echo "El APK se encontró en: $RUTA_APK"
+          # Guardamos la ruta en los outputs del paso de GitHub para usarlo después
+          echo "apk_path=$RUTA_APK" >> $GITHUB_OUTPUT
+          
+      - name: Auto-incrementar Version Code
+        run: |
+          # Busca cualquier archivo build.gradle o build.gradle.kts en el proyecto
+          ARCHIVO_GRADLE=$(find . -name "build.gradle*" -not -path "*/.*" | grep -v "settings" | head -n 1)
+          echo "Modificando el archivo: $ARCHIVO_GRADLE"
+          
+          # Reemplaza el versionCode 1 por el número de ejecución de GitHub
+          sed -i "s/versionCode = 1/versionCode = ${{ github.run_number }}/g" "$ARCHIVO_GRADLE" || \
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" "$ARCHIVO_GRADLE"
 
       - name: Firebase App Distribution
         uses: wzieba/Firebase-Distribution-Github-Action@v1.7.1
         with:
           appId: ${{ secrets.FIREBASE_APP_ID }}
           serviceCredentialsFileContent: ${{ secrets.CREDENTIAL_FILE_CONTENT }}
-          file: app/build/outputs/apk/release/app-release.apk
-          groups: testers
+          file: ${{ steps.encontrar_apk.outputs.apk_path }} # <- Usa la ruta dinámica detectada arriba
+          groups: Testers

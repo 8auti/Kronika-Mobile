@@ -24,13 +24,18 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.kronika.ui.cartas.DetalleDeCarta
+import com.example.kronika.ui.cartas.Rareza
 import com.example.kronika.ui.components.MensajeVacio
 import com.example.kronika.ui.theme.FondoApp
 import com.example.kronika.ui.theme.Naranja
 
 private const val GRUPO_SIN_NOMBRE = "Otras cartas"
 
-/** Todas las cartas, agrupadas por colección ("Mitología Griega  2/4"). Las que faltan se ven apagadas. */
+/**
+ * Todas las cartas con filtros por estado y rareza, y agrupadas por
+ * colección ("Mitología Griega  2/4"). Las que faltan se ven apagadas; al tocarlas muestran la pista.
+ * El contador de cada colección cuenta todas sus cartas, aunque haya un filtro activo.
+ */
 @Composable
 fun MisCartasScreen(
     onBack: () -> Unit,
@@ -38,11 +43,20 @@ fun MisCartasScreen(
 ) {
     val coleccion by vm.coleccion.collectAsStateWithLifecycle()
     var seleccionadaId by rememberSaveable { mutableStateOf<String?>(null) }
+    var estado by rememberSaveable { mutableStateOf(EstadoCarta.TODAS) }
+    var rarezaNombre by rememberSaveable { mutableStateOf<String?>(null) }
+    val rareza = rarezaNombre?.let { n -> Rareza.values().toList().firstOrNull { it.name == n } }
 
     val datos = coleccion
+    val todas = datos?.items.orEmpty()
+
+    // Totales por colección, sin filtrar, para el contador de cada título
+    val totalesPorGrupo = remember(datos) {
+        todas.groupBy { it.carta.coleccion.trim().ifBlank { GRUPO_SIN_NOMBRE } }
+    }
     // Orden alfabético; las cartas sin colección van al final
-    val grupos = remember(datos) {
-        datos?.items.orEmpty()
+    val grupos = remember(datos, estado, rareza) {
+        todas.filtrar(estado, rareza)
             .groupBy { it.carta.coleccion.trim().ifBlank { GRUPO_SIN_NOMBRE } }
             .toList()
             .sortedWith(compareBy({ it.first == GRUPO_SIN_NOMBRE }, { it.first.lowercase() }))
@@ -64,12 +78,35 @@ fun MisCartasScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                     modifier = Modifier.fillMaxSize()
                 ) {
+                    item(key = "filtros", span = { GridItemSpan(maxLineSpan) }) {
+                        FiltrosDeColeccion(
+                            items = todas,
+                            estado = estado,
+                            rareza = rareza,
+                            onEstado = { estado = it },
+                            onRareza = { rarezaNombre = it?.name }
+                        )
+                    }
+
+                    if (grupos.isEmpty()) {
+                        item(key = "sin_resultados", span = { GridItemSpan(maxLineSpan) }) {
+                            MensajeVacio(
+                                when (estado) {
+                                    EstadoCarta.FALTAN -> "¡No te falta ninguna carta con este filtro!"
+                                    EstadoCarta.OBTENIDAS -> "Todavía no tenés cartas con este filtro."
+                                    EstadoCarta.TODAS -> "No hay cartas con este filtro."
+                                }
+                            )
+                        }
+                    }
+
                     grupos.forEach { (nombre, cartas) ->
+                        val delGrupo = totalesPorGrupo[nombre].orEmpty()
                         item(key = "grupo:$nombre", span = { GridItemSpan(maxLineSpan) }) {
                             TituloConContador(
                                 titulo = nombre,
-                                obtenidos = cartas.count(ItemColeccion::obtenida),
-                                total = cartas.size,
+                                obtenidos = delGrupo.count(ItemColeccion::obtenida),
+                                total = delGrupo.size,
                                 modifier = Modifier.padding(top = 8.dp)
                             )
                         }

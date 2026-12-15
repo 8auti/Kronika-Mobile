@@ -3,7 +3,10 @@ package com.example.kronika.ui.nodo
 import com.example.kronika.data.model.Coleccionable
 
 /** Cuántas cartas se pueden llevar a un duelo. */
-internal const val MAZO_MAXIMO = 1
+internal const val MAZO_MAXIMO = 3
+
+internal fun mazoMaximoPara(preguntas: Int): Int = (preguntas / 3).coerceIn(1, MAZO_MAXIMO)
+internal val NodoUiState.mazoMaximo: Int get() = mazoMaximoPara(retos.size)
 
 /**
  * Lo que hace una carta en el duelo. El efecto sale de la rareza (ver [efectoDeRareza]), así que no hace

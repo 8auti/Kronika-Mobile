@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.kronika.data.repository.AulaRepository
 import com.example.kronika.data.repository.ProgresoRepository
 import com.example.kronika.data.repository.ResumenCurso
+import com.example.kronika.ui.components.mensajeAmigable
 import com.kronika.app.data.model.Curso
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -66,7 +67,7 @@ class AulaViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
         _estado.value = AulaUiState.Cargando
         trabajo = viewModelScope.launch {
             repo.observarCursosDeAula(aulaId)
-                .catch { _estado.value = AulaUiState.Error("No pudimos cargar los cursos del aula.") }
+                .catch { _estado.value = AulaUiState.Error(mensajeAmigable(it, "No pudimos cargar los cursos del aula.")) }
                 .collect { cursos ->
                     _cursos.value = cursos
                     _estado.value = AulaUiState.Exito(cursos)

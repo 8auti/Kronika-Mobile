@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.kronika.data.repository.Ranking
 import com.example.kronika.data.repository.RankingRepository
+import com.example.kronika.ui.components.mensajeAmigable
 import com.google.firebase.functions.FirebaseFunctionsException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -44,7 +45,7 @@ class RankingViewModel(
             FirebaseFunctionsException.Code.PERMISSION_DENIED -> f.message ?: "No tenés acceso al ranking."
             FirebaseFunctionsException.Code.FAILED_PRECONDITION ->
                 "El ranking todavía se está preparando. Probá de nuevo en unos minutos."
-            else -> "No se pudo cargar el ranking. Revisá tu conexión."
+            else -> mensajeAmigable(e, "No se pudo cargar el ranking.")
         }
     }
 }

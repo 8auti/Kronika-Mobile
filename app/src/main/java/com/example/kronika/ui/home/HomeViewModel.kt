@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.kronika.data.repository.ProgresoRepository
 import com.example.kronika.data.repository.ResumenCurso
 import com.example.kronika.data.repository.UsuarioRepository
+import com.example.kronika.ui.components.mensajeAmigable
 import com.google.firebase.auth.FirebaseAuth
 import com.kronika.app.data.model.Curso
 import com.kronika.app.data.repository.CursoRepository
@@ -100,7 +101,7 @@ class HomeViewModel(
         _estado.value = HomeUiState.Cargando
         trabajoCursos = viewModelScope.launch {
             repo.observarCursos()
-                .catch { _estado.value = HomeUiState.Error(it.message ?: "Error al cargar cursos") }
+                .catch { _estado.value = HomeUiState.Error(mensajeAmigable(it, "No pudimos cargar los cursos.")) }
                 .collect { cursos ->
                     _cursos.value = cursos
                     _estado.value = HomeUiState.Exito(cursos)

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.kronika.data.model.Mensaje
 import com.example.kronika.data.repository.AulaRepository
+import com.example.kronika.ui.components.mensajeAmigable
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -38,7 +39,7 @@ class MensajesViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
         _estado.value = MensajesUiState.Cargando
         trabajo = viewModelScope.launch {
             repo.observarMensajesDelProfesor(aulaId)
-                .catch { _estado.value = MensajesUiState.Error("No pudimos cargar los mensajes. Revisá tu conexión.") }
+                .catch { _estado.value = MensajesUiState.Error(mensajeAmigable(it, "No pudimos cargar los mensajes.")) }
                 .collect { _estado.value = MensajesUiState.Exito(it) }
         }
     }

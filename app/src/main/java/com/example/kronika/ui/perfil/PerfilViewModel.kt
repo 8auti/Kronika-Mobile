@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.kronika.data.model.Usuario
 import com.example.kronika.data.repository.UsuarioRepository
+import com.example.kronika.ui.components.mensajeAmigable
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,7 +36,7 @@ class PerfilViewModel(
         _estado.value = PerfilUiState.Cargando
         viewModelScope.launch {
             repo.observarUsuario(uid)
-                .catch { _estado.value = PerfilUiState.Error(it.message ?: "Error al cargar el perfil") }
+                .catch { _estado.value = PerfilUiState.Error(mensajeAmigable(it, "No pudimos cargar tu perfil.")) }
                 .collect { usuario ->
                     _estado.value =
                         if (usuario != null) PerfilUiState.Exito(usuario)

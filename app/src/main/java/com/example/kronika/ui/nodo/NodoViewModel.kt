@@ -10,6 +10,7 @@ import com.example.kronika.data.repository.ColeccionRepository
 import com.example.kronika.data.repository.ProgresoRepository
 import com.example.kronika.data.repository.RespuestaReto
 import com.example.kronika.data.repository.UsuarioRepository
+import com.example.kronika.ui.components.mensajeAmigable
 import com.google.firebase.auth.FirebaseAuth
 import com.kronika.app.data.repository.CursoRepository
 import kotlinx.coroutines.CancellationException
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val PAUSA_ERROR_MS = 900L // cuánto se ven las dos cartas equivocadas antes de taparse
 private const val ESPERA_CARTAS_MS = 4_000L // si las cartas no llegan a tiempo, el duelo empieza sin mazo
@@ -53,6 +55,8 @@ class NodoViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
     // Efectos de sonido puntuales (acierto, error, nodo completado, sin vidas). Son eventos de una sola vez:
     // la pantalla los reproduce y no se repiten al girar el teléfono.
     private val _sonidos = MutableSharedFlow<Sonido>(extraBufferCapacity = 4)
+    private val _otraChance = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val otraChance: SharedFlow<Unit> = _otraChance.asSharedFlow()
     val sonidos: SharedFlow<Sonido> = _sonidos.asSharedFlow()
 
     init {
@@ -136,7 +140,7 @@ class NodoViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
             } catch (e: Exception) {
                 _estado.value = NodoUiState(
                     cargando = false,
-                    error = e.message ?: "No se pudo cargar el nodo"
+                    error = mensajeAmigable(e, "No pudimos cargar el nodo.")
                 )
             }
         }
@@ -155,6 +159,7 @@ class NodoViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
         if (conChance != null) {
             _estado.value = conChance
             _sonidos.tryEmit(Sonido.ERROR)
+            _otraChance.tryEmit(Unit)      // <- acá, junto al sonido
             return
         }
 
@@ -175,7 +180,7 @@ class NodoViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
             if (!s.eligiendoMazo) s
             else s.copy(
                 eligiendoMazo = false,
-                mazo = s.disponibles.filter { it.id in ids }.take(MAZO_MAXIMO)
+                mazo = s.disponibles.filter { it.id in ids }.take(s.mazoMaximo)
             )
         }
     }
@@ -274,6 +279,7 @@ class NodoViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
         // Hay una carta elegida en cada columna: se comprueba
         if (sonPareja(e.izquierda[iz], e.derecha[de])) {
             _sonidos.tryEmit(Sonido.ACIERTO)
+
             val emparejados = e.emparejados + e.izquierda[iz].parIndex
             val completo = emparejados.size == e.izquierda.size
             val reto = s.retoActual
@@ -413,7 +419,7 @@ class NodoViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
                 _estado.update {
                     it.copy(
                         guardando = false,
-                        errorGuardado = e.message ?: "No se pudo guardar el progreso"
+                        errorGuardado = mensajeAmigable(e, "No pudimos guardar tu progreso.")
                     )
                 }
             }

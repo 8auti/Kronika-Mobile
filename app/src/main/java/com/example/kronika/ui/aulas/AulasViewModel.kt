@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.kronika.data.model.Aula
 import com.example.kronika.data.repository.AulaRepository
+import com.example.kronika.ui.components.mensajeAmigable
 import com.google.firebase.functions.FirebaseFunctionsException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -46,7 +47,7 @@ class AulasViewModel : ViewModel() {
         _estado.value = AulasUiState.Cargando
         trabajo = viewModelScope.launch {
             repo.observarMisAulas()
-                .catch { _estado.value = AulasUiState.Error("No pudimos cargar tus aulas. Revisá tu conexión.") }
+                .catch { _estado.value = AulasUiState.Error(mensajeAmigable(it, "No pudimos cargar tus aulas.")) }
                 .collect { _estado.value = AulasUiState.Exito(it) }
         }
     }
