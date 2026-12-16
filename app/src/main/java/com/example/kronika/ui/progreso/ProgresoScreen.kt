@@ -26,6 +26,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.kronika.ui.components.EncabezadoPrincipal
 import com.example.kronika.ui.components.EncabezadoSeccion
 import com.example.kronika.ui.components.MensajeVacio
+import com.example.kronika.ui.components.rememberControlRecordatorio
 import com.example.kronika.ui.components.insignias.InsigniaRacha
 import com.example.kronika.ui.home.componentes.CursoCard
 import com.example.kronika.ui.theme.FondoApp
@@ -45,7 +46,8 @@ fun ProgresoScreen(
     onVerCursos: () -> Unit,
     onVerCartas: () -> Unit,
     onVerLogros: () -> Unit,
-    onNotificacionesClick: () -> Unit = {},   // TODO: todavía no hay pantalla de notificaciones
+    @Suppress("UNUSED_PARAMETER")
+    onNotificacionesClick: () -> Unit = {},   // ya no se usa: la campanita prende/apaga el recordatorio
     onAjustesClick: () -> Unit = {},
     vm: ColeccionViewModel = viewModel()
 ) {
@@ -53,12 +55,20 @@ fun ProgresoScreen(
     val avance by vm.avance.collectAsStateWithLifecycle()
     val coleccion by vm.coleccion.collectAsStateWithLifecycle()
 
+    // La campanita de la cabecera prende y apaga el recordatorio diario de la racha
+    val recordatorio = rememberControlRecordatorio()
+
     val logros = remember(usuario) { calcularLogros(usuario) }
     val cartas = coleccion?.obtenidas.orEmpty().take(CARTAS_EN_VISTA_PREVIA)
     val rachasRecientes = logros.rachas.filter { it.obtenido }.takeLast(LOGROS_EN_VISTA_PREVIA)
 
     Column(Modifier.fillMaxSize().background(FondoApp)) {
-        EncabezadoPrincipal("Mi progreso", onNotificacionesClick, onAjustesClick)
+        EncabezadoPrincipal(
+            titulo = "Mi progreso",
+            notificacionesActivas = recordatorio.activo,
+            onNotificacionesClick = recordatorio.alternar,
+            onAjustesClick = onAjustesClick
+        )
 
         LazyColumn(
             modifier = Modifier.weight(1f).fillMaxWidth(),

@@ -22,6 +22,7 @@ import com.example.kronika.ui.nodo.componentes.TextoAyuda
 import com.example.kronika.ui.nodo.componentes.Mensaje
 import com.example.kronika.ui.nodo.componentes.PanelInferior
 import com.example.kronika.ui.cartas.CartaDesbloqueadaScreen
+import com.example.kronika.ui.cartas.Rareza
 import com.example.kronika.core.preferences.rememberReducirAnimaciones
 import com.example.kronika.ui.nodo.componentes.AnimacionUsoCarta
 import com.example.kronika.ui.nodo.componentes.HojaDeMazo
@@ -102,10 +103,22 @@ fun NodoActivity(
                     CartaDesbloqueadaScreen(
                         cartas = cartasNuevas,
                         onContinuar = onSalir,
-                        onRevelada = {
-                            efectos.reproducir(Sonido.CARTA_DESBLOQUEADA)
-                            vibracion.vibrar(Sonido.CARTA_DESBLOQUEADA)
-                        }
+                        // Cada carta que aparece suena (y vibra) según su rareza
+                        onRevelada = { rareza ->
+                            val sonido = when (rareza) {
+                                Rareza.COMUN -> Sonido.REVELA_COMUN
+                                Rareza.RARA -> Sonido.REVELA_RARA
+                                Rareza.EPICA -> Sonido.REVELA_EPICA
+                                Rareza.LEGENDARIA -> Sonido.REVELA_LEGENDARIA
+                            }
+                            efectos.reproducir(sonido)
+                            vibracion.vibrar(sonido)
+                        },
+                        // Loop de intriga mientras el sobre está cerrado; se acelera al rasgarlo
+                        onSuspenso = { activo ->
+                            if (activo) efectos.iniciarSuspenso() else efectos.detenerSuspenso()
+                        },
+                        onAvanceRasgado = efectos::acelerarSuspenso
                     )
                 } else {
                     PantallaFin(

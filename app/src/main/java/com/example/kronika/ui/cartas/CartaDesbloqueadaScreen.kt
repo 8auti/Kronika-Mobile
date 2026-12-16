@@ -30,6 +30,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -38,6 +39,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -85,14 +87,18 @@ private const val DURACION_FONDO_MS = 700
  * rareza de cada una y el botón dice "Siguiente" hasta la última.
  *
  * `onDesgarro` se llama cada 10 % de avance del rasgado (sirve para un sonido de "crujido").
- * `onRevelada` se llama cada vez que aparece una carta (sirve para el sonido de revelado).
+ * `onRevelada` se llama cada vez que aparece una carta, con su rareza (sirve para el sonido de revelado).
+ * `onSuspenso(true)` se llama al aparecer el sobre cerrado y `onSuspenso(false)` cuando se rompe, se abre o se
+ * sale de la pantalla (sirve para el loop de intriga). `onAvanceRasgado` recibe el avance del rasgado (0 a 1).
  */
 @Composable
 fun CartaDesbloqueadaScreen(
     cartas: List<CartaNueva>,
     onContinuar: () -> Unit,
-    onRevelada: () -> Unit = {},
-    onDesgarro: () -> Unit = {}
+    onRevelada: (Rareza) -> Unit = {},
+    onDesgarro: () -> Unit = {},
+    onSuspenso: (activo: Boolean) -> Unit = {},
+    onAvanceRasgado: (Float) -> Unit = {}
 ) {
     if (cartas.isEmpty()) return
 
@@ -117,7 +123,15 @@ fun CartaDesbloqueadaScreen(
 
     val rasgando by remember { derivedStateOf { desgarro.value > 0.05f } }
 
-    LaunchedEffect(carta.id, abierto) { if (abierto) onRevelada() }
+    LaunchedEffect(carta.id, abierto) { if (abierto) onRevelada(rareza) }
+
+    // Suspenso: suena mientras el sobre está cerrado; se apaga al abrirse y siempre al salir de la pantalla
+    LaunchedEffect(abierto) { onSuspenso(!abierto) }
+    DisposableEffect(Unit) { onDispose { onSuspenso(false) } }
+    // Mientras se rasga, el suspenso se acelera un poco
+    LaunchedEffect(Unit) {
+        snapshotFlow { (desgarro.value * 10).toInt() }.collect { onAvanceRasgado(it / 10f) }
+    }
 
     val reducir = rememberReducirAnimaciones()
     val duracionFondo = if (reducir) 0 else DURACION_FONDO_MS
@@ -266,7 +280,10 @@ fun CartaDesbloqueadaScreen(
                             desgarro = desgarro,
                             colorLuz = rarezaLuz.acento,
                             onTick = onDesgarro,
-                            onRompiendo = { if (!reducir) explosion = true },
+                            onRompiendo = {
+                                onSuspenso(false)   // el sobre se rompe: se corta el suspenso
+                                if (!reducir) explosion = true
+                            },
                             onAbierto = { abierto = true },
                             onTerminado = { sobreVisible = false },
                             reducirAnimaciones = reducir,

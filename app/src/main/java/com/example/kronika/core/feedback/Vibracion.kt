@@ -53,6 +53,12 @@ class Vibracion(contexto: Context, private val preferencias: PreferenciasDeJuego
         Sonido.CARTA_CINCUENTA -> longArrayOf(0, 20, 60, 20) to intArrayOf(0, 110, 0, 110)
         Sonido.CARTA_OTRA_CHANCE -> longArrayOf(0, 60, 40, 30) to intArrayOf(0, 200, 0, 120)
         Sonido.CARTA_VISION -> longArrayOf(0, 20, 40, 20, 40, 60) to intArrayOf(0, 80, 0, 110, 0, 160)
+        // Revelado del sobre: cuanto más rara la carta, más fuerte y más larga la vibración
+        Sonido.REVELA_COMUN -> longArrayOf(0, 25) to intArrayOf(0, 110)
+        Sonido.REVELA_RARA -> longArrayOf(0, 30, 50, 40) to intArrayOf(0, 120, 0, 170)
+        Sonido.REVELA_EPICA -> longArrayOf(0, 40, 50, 50, 50, 90) to intArrayOf(0, 130, 0, 190, 0, 255)
+        Sonido.REVELA_LEGENDARIA ->
+            longArrayOf(0, 50, 40, 60, 40, 80, 40, 240) to intArrayOf(0, 140, 0, 190, 0, 230, 0, 255)
     }
 
     /** El vibrador, solo si el usuario quiere vibración y el teléfono puede. */
