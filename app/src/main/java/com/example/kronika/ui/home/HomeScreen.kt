@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -58,6 +59,8 @@ fun HomeScreen(
     }
     // La campanita de la cabecera prende y apaga el recordatorio diario
     val recordatorio = rememberControlRecordatorio()
+    // Para marcar el día de hoy en la tarjeta de racha; se vuelve a leer cuando cambia la racha
+    val practicoHoy = remember(perfil?.racha) { RecordatorioRacha.yaPracticoHoy(contexto) }
 
     val s = estado
     val cursoParaContinuar =
@@ -77,7 +80,7 @@ fun HomeScreen(
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             modifier = Modifier.weight(1f).fillMaxWidth(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 40.dp, bottom = 24.dp),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 24.dp),
             horizontalArrangement = Arrangement.spacedBy(20.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
@@ -85,6 +88,7 @@ fun HomeScreen(
                 TarjetaRacha(
                     dias = perfil?.racha ?: 0,
                     nombre = primerNombre,
+                    practicoHoy = practicoHoy,
                     onVerRachaClick = onVerRachaClick
                 )
             }
