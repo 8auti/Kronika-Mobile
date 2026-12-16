@@ -62,7 +62,6 @@ import com.example.kronika.ui.ranking.AscensoLigaScreen
 import com.example.kronika.ui.components.insignias.LigaUi
 import com.example.kronika.ui.ranking.RankingScreen
 import androidx.compose.ui.graphics.Color
-import com.example.kronika.core.navigation.Rutas
 import com.example.kronika.ui.configuracion.AcercaDeScreen
 import com.example.kronika.ui.configuracion.ConfiguracionScreen
 import com.example.kronika.ui.curso.CursoScreen
@@ -339,11 +338,9 @@ fun AppNavigation() {
                                 // La configuración es para todos los roles
                                 OpcionPerfil.CONFIGURACION ->
                                     nav.navigate(Rutas.CONFIGURACION) { launchSingleTop = true }
-                                // El alumno no tiene la pestaña Progreso, así que solo el usuario común entra
-                                OpcionPerfil.PROGRESO -> if (!esAlumno) nav.navigate(Rutas.PROGRESO) {
-                                    popUpTo(raiz)
-                                    launchSingleTop = true
-                                }
+                                OpcionPerfil.PROGRESO ->
+                                    if (esAlumno) nav.navigate(Rutas.AULAS) { popUpTo(raiz); launchSingleTop = true }
+                                    else nav.navigate(Rutas.PROGRESO) { popUpTo(raiz); launchSingleTop = true }
                                 OpcionPerfil.INSIGNIAS -> if (!esAlumno) nav.navigate(Rutas.PROGRESO_LOGROS)
                                 // El lápiz de la foto y "Información personal" abren la misma pantalla de edición
                                 OpcionPerfil.EDITAR, OpcionPerfil.INFO_PERSONAL ->

@@ -89,6 +89,8 @@ fun EditarPerfilScreen(onBack: () -> Unit, vm: EditarPerfilViewModel = viewModel
     var nombre by rememberSaveable { mutableStateOf("") }
     var nombreCargado by rememberSaveable { mutableStateOf(false) }
     val usuario = ui.usuario
+    // El alumno de un aula usa el ícono de la app: no puede elegir uno propio
+    val esAlumno = usuario?.rol?.lowercase() == "alumno"
     LaunchedEffect(usuario?.id) {
         if (usuario != null && !nombreCargado) {
             nombre = usuario.nombre
@@ -131,31 +133,33 @@ fun EditarPerfilScreen(onBack: () -> Unit, vm: EditarPerfilViewModel = viewModel
                     .padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // ---------------- Ícono ----------------
-                EncabezadoSeccion("Tu ícono")
-                TarjetaSeccion {
-                    if (usuario != null) {
-                        Avatar(usuario, Modifier.size(104.dp).align(Alignment.CenterHorizontally))
+                // ---------------- Ícono (no para alumnos) ----------------
+                if (!esAlumno) {
+                    EncabezadoSeccion("Tu ícono")
+                    TarjetaSeccion {
+                        if (usuario != null) {
+                            Avatar(usuario, Modifier.size(104.dp).align(Alignment.CenterHorizontally))
+                        }
+                        Text(
+                            text = "Elige una de las cartas que ya conseguiste",
+                            color = TextoSecundario,
+                            fontSize = 13.sp,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        CuadriculaIconos(
+                            cartas = ui.cartas,
+                            cargando = ui.cargando,
+                            fotoActual = usuario?.fotoUrl.orEmpty(),
+                            inicial = usuario?.nombre?.trim()?.firstOrNull()?.uppercase() ?: "?",
+                            bloqueada = ui.guardandoIcono || usuario == null,
+                            onElegir = vm::elegirIcono
+                        )
                     }
-                    Text(
-                        text = "Elige una de las cartas que ya conseguiste",
-                        color = TextoSecundario,
-                        fontSize = 13.sp,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    CuadriculaIconos(
-                        cartas = ui.cartas,
-                        cargando = ui.cargando,
-                        fotoActual = usuario?.fotoUrl.orEmpty(),
-                        inicial = usuario?.nombre?.trim()?.firstOrNull()?.uppercase() ?: "?",
-                        bloqueada = ui.guardandoIcono || usuario == null,
-                        onElegir = vm::elegirIcono
-                    )
+                    Spacer(Modifier.height(4.dp))
                 }
 
                 // ---------------- Nombre ----------------
-                Spacer(Modifier.height(4.dp))
                 EncabezadoSeccion("Nombre")
                 TarjetaSeccion {
                     val limpio = nombre.trim().replace(Regex("\\s+"), " ")

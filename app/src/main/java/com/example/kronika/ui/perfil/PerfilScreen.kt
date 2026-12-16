@@ -107,6 +107,9 @@ private fun ContenidoPerfil(
     onCerrarSesion: () -> Unit,
     onOpcion: (OpcionPerfil) -> Unit
 ) {
+    // El alumno no tiene progreso ni insignias propios: "Mi progreso" lo lleva a sus aulas
+    val esAlumno = usuario.rol.lowercase() == "alumno"
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -125,21 +128,23 @@ private fun ContenidoPerfil(
             onClick = { onOpcion(OpcionPerfil.INFO_PERSONAL) }
         )
         FilaOpcion(
-            titulo = "Mi progreso",
-            subtitulo = "Revisa tus cursos y logros",
+            titulo = if (esAlumno) "Mis aulas" else "Mi progreso",
+            subtitulo = if (esAlumno) "Entra a tus aulas y cursos" else "Revisa tus cursos y logros",
             icono = Icons.Default.School,
             colorFondo = elegirModo(Color(0xFFFFE9B0), PaletaOscura.naranjaClaro),
             colorIcono = Color(0xFFF2A900),
             onClick = { onOpcion(OpcionPerfil.PROGRESO) }
         )
-        FilaOpcion(
-            titulo = "Mis insignias",
-            subtitulo = "Consulta tus medallas y reconocimientos",
-            icono = Icons.Default.EmojiEvents,
-            colorFondo = elegirModo(Color(0xFFD9F7DD), PaletaOscura.verdeClaro),
-            colorIcono = Color(0xFF2E9E4F),
-            onClick = { onOpcion(OpcionPerfil.INSIGNIAS) }
-        )
+        if (!esAlumno) {
+            FilaOpcion(
+                titulo = "Mis insignias",
+                subtitulo = "Consulta tus medallas y reconocimientos",
+                icono = Icons.Default.EmojiEvents,
+                colorFondo = elegirModo(Color(0xFFD9F7DD), PaletaOscura.verdeClaro),
+                colorIcono = Color(0xFF2E9E4F),
+                onClick = { onOpcion(OpcionPerfil.INSIGNIAS) }
+            )
+        }
         FilaOpcion(
             titulo = "Configuración",
             subtitulo = "Personaliza tu experiencia",
@@ -183,7 +188,7 @@ private fun TarjetaUsuario(usuario: Usuario, onEditar: () -> Unit) {
     ) {
         // ----- Banner + avatar -----
         Box(Modifier.fillMaxWidth().height(ALTO_BANNER + TAM_AVATAR / 2)) {
-            BannerPerfil(esPremium = esPremium, modifier = Modifier.fillMaxWidth().height(ALTO_BANNER))
+            BannerPerfil(esPremium = esPremium, esAlumno = usuario.rol == "alumno", modifier = Modifier.fillMaxWidth().height(ALTO_BANNER))
             Box(Modifier.align(Alignment.BottomCenter).size(TAM_AVATAR)) {
                 Avatar(usuario, Modifier.fillMaxSize())
                 // Botón de editar: una insignia redonda en la esquina inferior de la foto

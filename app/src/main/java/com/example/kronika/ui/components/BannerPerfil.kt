@@ -8,21 +8,25 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import com.example.kronika.R
 
-/** Fondo del banner para los usuarios Premium (azul con destellos). */
 private val BANNER_PREMIUM = R.drawable.ic_banner_premium
 
-/** Fondo del banner para los usuarios sin Premium (amarillo con destellos). */
 private val BANNER_GRATIS = R.drawable.ic_banner_gratis
 
-/**
- * Banner de la parte de arriba de una tarjeta de perfil (el propio o el de otro jugador):
- * azul con destellos si el usuario es Premium, amarillo con destellos si no.
- * El alto lo define quien lo usa, con [modifier].
- */
+private val BANNER_INSTITUCIONAL = R.drawable.ic_banner_institucional
+
 @Composable
-fun BannerPerfil(esPremium: Boolean, modifier: Modifier = Modifier) {
+fun BannerPerfil(
+    esPremium: Boolean,
+    modifier: Modifier = Modifier,
+    esAlumno: Boolean = false
+) {
+    val fondo = when {
+        esAlumno -> BANNER_INSTITUCIONAL
+        esPremium -> BANNER_PREMIUM
+        else -> BANNER_GRATIS
+    }
     Image(
-        painter = painterResource(if (esPremium) BANNER_PREMIUM else BANNER_GRATIS),
+        painter = painterResource(fondo),
         contentDescription = null,
         contentScale = ContentScale.Crop,
         alignment = Alignment.TopCenter,

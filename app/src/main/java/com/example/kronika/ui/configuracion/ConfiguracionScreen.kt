@@ -104,6 +104,8 @@ fun ConfiguracionScreen(
     val tamanoFuente by preferencias.tamanoFuente.collectAsStateWithLifecycle()
 
     var mostrarEliminar by remember { mutableStateOf(false) }
+    // El alumno de un aula no compra nada: no se le ofrece Premium
+    val esAlumno = (perfilEstado as? PerfilUiState.Exito)?.usuario?.rol?.lowercase() == "alumno"
 
     // Para que al activar sonido o vibración se note enseguida cómo se siente
     val efectos = rememberEfectosDeSonido()
@@ -257,15 +259,17 @@ fun ConfiguracionScreen(
             Spacer(Modifier.height(4.dp))
             EncabezadoSeccion("Cuenta")
             TarjetaAjustes {
-                FilaNavegacion(
-                    titulo = "Premium",
-                    descripcion = "Vidas infinitas, cursos anticipados y más",
-                    icono = Icons.Default.WorkspacePremium,
-                    colorFondo = NaranjaClaro,
-                    colorIcono = Naranja,
-                    onClick = onPremium
-                )
-                Divisor()
+                if (!esAlumno) {
+                    FilaNavegacion(
+                        titulo = "Premium",
+                        descripcion = "Vidas infinitas, cursos anticipados y más",
+                        icono = Icons.Default.WorkspacePremium,
+                        colorFondo = NaranjaClaro,
+                        colorIcono = Naranja,
+                        onClick = onPremium
+                    )
+                    Divisor()
+                }
                 FilaNavegacion(
                     titulo = "Eliminar mi cuenta",
                     descripcion = "Borra tu perfil, progreso y cartas para siempre",
