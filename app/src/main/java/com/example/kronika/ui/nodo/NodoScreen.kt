@@ -15,6 +15,7 @@ import com.example.kronika.core.feedback.Sonido
 import com.example.kronika.core.feedback.rememberEfectosDeSonido
 import com.example.kronika.core.feedback.rememberVibracion
 import com.example.kronika.ui.nodo.componentes.BarraJefe
+import com.example.kronika.ui.nodo.componentes.EfectoDeCarta
 import com.example.kronika.ui.nodo.componentes.EscudoOtraChance
 import com.example.kronika.ui.nodo.componentes.MarcoNodo
 import com.example.kronika.ui.nodo.componentes.TextoAyuda
@@ -63,6 +64,16 @@ fun NodoActivity(
         vm.otraChance.collect {
             escudo++
             mostrarEscudo = true
+        }
+    }
+
+    // Animación de la carta usada (Descarte, 50/50, Visión): cada vez que se aplica una, el ViewModel avisa
+    var efectoCarta by remember { mutableStateOf<EfectoCarta?>(null) }
+    var contadorEfecto by remember { mutableIntStateOf(0) }
+    LaunchedEffect(vm) {
+        vm.efectoCarta.collect {
+            contadorEfecto++
+            efectoCarta = it
         }
     }
 
@@ -149,6 +160,15 @@ fun NodoActivity(
                 EscudoOtraChance(
                     reducirAnimaciones = reducirAnimaciones,
                     onTerminado = { mostrarEscudo = false }
+                )
+            }
+        }
+        efectoCarta?.let { efecto ->
+            key(contadorEfecto) {
+                EfectoDeCarta(
+                    efecto = efecto,
+                    reducirAnimaciones = reducirAnimaciones,
+                    onTerminado = { efectoCarta = null }
                 )
             }
         }
@@ -250,7 +270,8 @@ private fun Juego(
                 onResponder = onResponder,
                 descartadas = estado.trivia.descartadas,
                 falladas = estado.trivia.falladas,
-                revelada = estado.trivia.revelada
+                revelada = estado.trivia.revelada,
+                reducirAnimaciones = reducirAnimaciones
             )
         }
 

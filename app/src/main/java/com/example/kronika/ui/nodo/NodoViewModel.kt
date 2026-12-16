@@ -58,6 +58,9 @@ class NodoViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
     private val _sonidos = MutableSharedFlow<Sonido>(extraBufferCapacity = 4)
     private val _otraChance = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val otraChance: SharedFlow<Unit> = _otraChance.asSharedFlow()
+    // Qué carta se acaba de aplicar (Descarte, 50/50, Visión): la pantalla muestra su animación
+    private val _efectoCarta = MutableSharedFlow<EfectoCarta>(extraBufferCapacity = 1)
+    val efectoCarta: SharedFlow<EfectoCarta> = _efectoCarta.asSharedFlow()
     val sonidos: SharedFlow<Sonido> = _sonidos.asSharedFlow()
 
     init {
@@ -159,8 +162,8 @@ class NodoViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
         val conChance = previo.gastandoOtraChance(indice)
         if (conChance != null) {
             _estado.value = conChance
-            _sonidos.tryEmit(Sonido.ERROR)
-            _otraChance.tryEmit(Unit)      // <- acá, junto al sonido
+            _sonidos.tryEmit(Sonido.CARTA_OTRA_CHANCE)
+            _otraChance.tryEmit(Unit)
             return
         }
 
@@ -188,7 +191,18 @@ class NodoViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
 
     /** Toca una carta del mazo durante el duelo. */
     fun usarCarta(id: String) {
+        val carta = _estado.value.mazo.firstOrNull { it.id == id && !it.usada } ?: return
         _estado.update { it.usandoCarta(id) }
+        // Solo suena si se aplicó (si no había nada que quitar, la carta no se gasta y no suena)
+        if (_estado.value.mazo.firstOrNull { it.id == id }?.usada == true) {
+            _efectoCarta.tryEmit(carta.efecto)
+            _sonidos.tryEmit(when (carta.efecto) {
+                EfectoCarta.DESCARTE -> Sonido.CARTA_DESCARTE
+                EfectoCarta.CINCUENTA -> Sonido.CARTA_CINCUENTA
+                EfectoCarta.VISION -> Sonido.CARTA_VISION
+                EfectoCarta.OTRA_CHANCE -> return
+            })
+        }
     }
 
     /** Las cartas que tiene el usuario, de la más fuerte a la más débil. Vacío si falla o tarda demasiado. */

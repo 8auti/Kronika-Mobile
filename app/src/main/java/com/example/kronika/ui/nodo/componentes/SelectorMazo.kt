@@ -144,8 +144,9 @@ internal fun SelectorDeMazo(
                             enfocada = carta
                             elegidas = when {
                                 marcada -> elegidas - carta.id
+                                maximo == 1 -> listOf(carta.id)               // un solo lugar: la nueva reemplaza a la anterior
                                 elegidas.size < maximo -> elegidas + carta.id
-                                else -> elegidas    // el mazo está lleno
+                                else -> elegidas                              // el mazo está lleno
                             }
                         }
                     }

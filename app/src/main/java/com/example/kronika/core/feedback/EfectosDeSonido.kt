@@ -11,7 +11,8 @@ import com.example.kronika.R
 import java.util.concurrent.ConcurrentHashMap
 
 /** Los efectos de sonido del nodo. Cada uno corresponde a un archivo en res/raw. SIN_VIDAS suena al quedarse sin vidas jugando. */
-enum class Sonido { ACIERTO, ERROR, NODO_COMPLETADO, SIN_VIDAS, CARTA_DESBLOQUEADA, ESTRELLA }
+enum class Sonido { ACIERTO, ERROR, NODO_COMPLETADO, SIN_VIDAS, CARTA_DESBLOQUEADA, ESTRELLA,
+    CARTA_DESCARTE, CARTA_OTRA_CHANCE, CARTA_CINCUENTA, CARTA_VISION }
 
 /**
  * Reproduce efectos cortos con SoundPool: arranca sin demora y deja sonar varios a la vez.
@@ -44,6 +45,10 @@ class EfectosDeSonido(context: Context) {
         ids[Sonido.SIN_VIDAS] = pool.load(context, R.raw.sonido_sin_vidas, 1)
         ids[Sonido.CARTA_DESBLOQUEADA] = pool.load(context, R.raw.sonido_carta, 1)
         ids[Sonido.ESTRELLA] = pool.load(context, R.raw.sonido_estrella, 1)
+        ids[Sonido.CARTA_DESCARTE] = pool.load(context, R.raw.sonido_carta_descarte, 1)
+        ids[Sonido.CARTA_OTRA_CHANCE] = pool.load(context, R.raw.sonido_carta_otra_chance, 1)
+        ids[Sonido.CARTA_CINCUENTA] = pool.load(context, R.raw.sonido_carta_cincuenta, 1)
+        ids[Sonido.CARTA_VISION] = pool.load(context, R.raw.sonido_carta_vision, 1)
     }
 
     /** `velocidad` cambia el tono (1 = normal, 1.5 = una quinta más agudo). Va de 0,5 a 2. */

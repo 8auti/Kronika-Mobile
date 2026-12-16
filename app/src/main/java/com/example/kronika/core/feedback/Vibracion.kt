@@ -49,6 +49,10 @@ class Vibracion(contexto: Context, private val preferencias: PreferenciasDeJuego
             longArrayOf(0, 30, 70, 40, 70, 50, 70, 160) to intArrayOf(0, 90, 0, 140, 0, 190, 0, 255)
         Sonido.CARTA_DESBLOQUEADA ->
             longArrayOf(0, 20, 40, 20, 40, 20, 40, 120) to intArrayOf(0, 100, 0, 130, 0, 160, 0, 230)
+        Sonido.CARTA_DESCARTE -> longArrayOf(0, 25) to intArrayOf(0, 110)
+        Sonido.CARTA_CINCUENTA -> longArrayOf(0, 20, 60, 20) to intArrayOf(0, 110, 0, 110)
+        Sonido.CARTA_OTRA_CHANCE -> longArrayOf(0, 60, 40, 30) to intArrayOf(0, 200, 0, 120)
+        Sonido.CARTA_VISION -> longArrayOf(0, 20, 40, 20, 40, 60) to intArrayOf(0, 80, 0, 110, 0, 160)
     }
 
     /** El vibrador, solo si el usuario quiere vibración y el teléfono puede. */
