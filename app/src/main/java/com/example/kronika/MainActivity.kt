@@ -10,6 +10,7 @@ import com.example.kronika.core.navigation.AppNavigation
 import com.example.kronika.core.preferences.rememberModoOscuro
 import com.example.kronika.ui.theme.KronikaTheme
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.example.kronika.core.preferences.AplicarTamanoFuente
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -22,8 +23,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             // Sistema / Claro / Oscuro, según lo que el usuario haya elegido en Configuración
-            KronikaTheme(modoOscuro = rememberModoOscuro()) {
-                AppNavigation()
+            KronikaTheme(modoOscuro = rememberModoOscuro()){
+                AplicarTamanoFuente {
+                    AppNavigation()
+                }
             }
         }
     }

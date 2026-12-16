@@ -17,6 +17,7 @@ import com.example.kronika.core.feedback.Sonido
 import com.example.kronika.core.feedback.rememberEfectosDeSonido
 import com.example.kronika.core.feedback.rememberVibracion
 import com.example.kronika.core.preferences.ModoTema
+import com.example.kronika.core.preferences.TamanoFuente
 import com.example.kronika.ui.theme.Naranja
 import com.example.kronika.ui.theme.NaranjaClaro
 import com.example.kronika.ui.theme.Verde
@@ -36,6 +37,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Animation
+import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -99,6 +101,7 @@ fun ConfiguracionScreen(
     val sonido by preferencias.sonidoActivo.collectAsStateWithLifecycle()
     val vibracion by preferencias.vibracionActiva.collectAsStateWithLifecycle()
     val reducirAnimaciones by preferencias.reducirAnimaciones.collectAsStateWithLifecycle()
+    val tamanoFuente by preferencias.tamanoFuente.collectAsStateWithLifecycle()
 
     var mostrarEliminar by remember { mutableStateOf(false) }
 
@@ -157,6 +160,30 @@ fun ConfiguracionScreen(
                     }
                     Spacer(Modifier.height(12.dp))
                     SelectorTema(modoTema, preferencias::setModoTema)
+                }
+                Divisor()
+                Column(Modifier.padding(14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconoAjuste(Icons.Default.FormatSize, VioletaClaro, Violeta)
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("Tamaño del texto", color = TextoOscuro, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text(
+                                "Se aplica a toda la app",
+                                color = TextoSecundario,
+                                fontSize = 13.sp
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    SelectorTamanoFuente(tamanoFuente, preferencias::setTamanoFuente)
+                    Spacer(Modifier.height(12.dp))
+                    // Vista previa: usa el tamaño ya aplicado, así se ve al instante
+                    Text(
+                        "Así se va a leer el texto en Kronika.",
+                        color = TextoSecundario,
+                        fontSize = 15.sp
+                    )
                 }
             }
 
@@ -299,6 +326,51 @@ private fun SelectorTema(seleccionado: ModoTema, onElegir: (ModoTema) -> Unit) {
                     color = if (activo) TextoOscuro else TextoSecundario,
                     fontSize = 14.sp,
                     fontWeight = if (activo) FontWeight.Bold else FontWeight.Medium
+                )
+            }
+        }
+    }
+}
+
+/** Tres tamaños: la "A" de cada opción ya viene en su tamaño, para entender de un vistazo cuál es cuál. */
+@Composable
+private fun SelectorTamanoFuente(seleccionado: TamanoFuente, onElegir: (TamanoFuente) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(GrisClaro)
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        TamanoFuente.entries.forEach { tamano ->
+            val activo = tamano == seleccionado
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(11.dp))
+                    .background(if (activo) Superficie else Color.Transparent)
+                    .selectable(selected = activo, role = Role.RadioButton, onClick = { onElegir(tamano) })
+                    .padding(vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                // La "A" se dibuja con un tamaño fijo propio (no escala con la preferencia)
+                Text(
+                    "A",
+                    color = if (activo) Azul else TextoSecundario,
+                    fontSize = when (tamano) {
+                        TamanoFuente.PEQUENO -> 14.sp
+                        TamanoFuente.NORMAL -> 17.sp
+                        TamanoFuente.GRANDE -> 20.sp
+                    },
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    tamano.etiqueta,
+                    color = if (activo) TextoOscuro else TextoSecundario,
+                    fontSize = 11.sp,
+                    fontWeight = if (activo) FontWeight.Bold else FontWeight.Medium,
+                    maxLines = 1
                 )
             }
         }
