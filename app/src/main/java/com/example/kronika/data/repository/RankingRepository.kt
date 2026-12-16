@@ -9,7 +9,8 @@ data class FilaRanking(
     val nombre: String,
     val fotoUrl: String,
     val puntos: Int,
-    val esYo: Boolean
+    val esYo: Boolean,
+    val uid: String = ""
 )
 
 /** Lo que devuelve la function obtenerRanking. */
@@ -47,7 +48,8 @@ class RankingRepository(
             nombre = m["nombre"] as? String ?: "",
             fotoUrl = m["fotoUrl"] as? String ?: "",
             puntos = (m["puntos"] as? Number)?.toInt() ?: 0,
-            esYo = m["esYo"] as? Boolean ?: false
+            esYo = m["esYo"] as? Boolean ?: false,
+            uid = m["uid"] as? String ?: ""   // lo manda obtenerRanking para abrir el perfil del jugador
         )
     }
 }

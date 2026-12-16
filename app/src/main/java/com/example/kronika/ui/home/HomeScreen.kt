@@ -10,17 +10,22 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.kronika.core.notifications.RecordatorioRacha
 import com.example.kronika.ui.components.EncabezadoPrincipal
+import com.example.kronika.ui.components.rememberControlRecordatorio
 import com.example.kronika.ui.components.EncabezadoSeccion
 import com.example.kronika.ui.home.componentes.CursoCard
 import com.example.kronika.ui.home.componentes.TarjetaContinuar
 import com.example.kronika.ui.home.componentes.TarjetaRacha
+import com.example.kronika.ui.premium.TarjetaPremium
 import com.example.kronika.ui.theme.FondoApp
 import com.example.kronika.ui.theme.TextoSecundario
 import com.kronika.app.data.model.Curso
@@ -34,7 +39,8 @@ private val AnchoCompleto: LazyGridItemSpanScope.() -> GridItemSpan = { GridItem
 fun HomeScreen(
     onCursoClick: (Curso) -> Unit,
     vm: HomeViewModel = viewModel(),
-    onNotificacionesClick: () -> Unit = {},   // TODO: todavía no hay pantalla de notificaciones
+    @Suppress("UNUSED_PARAMETER")
+    onNotificacionesClick: () -> Unit = {},   // ya no se usa: la campanita prende/apaga el recordatorio
     onAjustesClick: () -> Unit = {},
     onVerTodosClick: () -> Unit = {},
     onVerRachaClick: () -> Unit = {}          // TODO: todavía no hay pantalla de racha
@@ -44,6 +50,14 @@ fun HomeScreen(
     val progresos by vm.progresos.collectAsStateWithLifecycle()
     val perfil by vm.perfil.collectAsStateWithLifecycle()
     val ultimaLeccion by vm.ultimaLeccion.collectAsStateWithLifecycle()
+
+    // El recordatorio diario necesita saber cuántos días de racha lleva para ponerlos en el aviso
+    val contexto = LocalContext.current
+    LaunchedEffect(perfil?.racha) {
+        perfil?.racha?.let { RecordatorioRacha.guardarRacha(contexto, it) }
+    }
+    // La campanita de la cabecera prende y apaga el recordatorio diario
+    val recordatorio = rememberControlRecordatorio()
 
     val s = estado
     val cursoParaContinuar =
@@ -55,7 +69,8 @@ fun HomeScreen(
         EncabezadoPrincipal(
             titulo = if (primerNombre.isBlank()) "¡Hola!" else "¡Hola, $primerNombre!",
             subtitulo = "Hoy es un gran día para aprender",
-            onNotificacionesClick = onNotificacionesClick,
+            notificacionesActivas = recordatorio.activo,
+            onNotificacionesClick = recordatorio.alternar,
             onAjustesClick = onAjustesClick
         )
 
@@ -92,7 +107,13 @@ fun HomeScreen(
                 }
             }
 
-            item(span = AnchoCompleto) { EncabezadoSeccion("Tus cursos", Modifier, onVerTodosClick)
+            // Invitación a Premium + título de la sección. La tarjeta se oculta sola si ya es Premium, si su aula
+            // lo incluye o si la cerró hace poco; al estar en la misma columna, oculta no deja un hueco de más.
+            item(span = AnchoCompleto) {
+                Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                    TarjetaPremium()
+                    EncabezadoSeccion("Tus cursos", Modifier, onVerTodosClick)
+                }
             }
 
             when (s) {

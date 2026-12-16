@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -31,13 +30,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil.compose.AsyncImage
 import com.example.kronika.data.model.Usuario
+import com.example.kronika.ui.components.AvatarUsuario
+import com.example.kronika.ui.components.BannerPerfil
 import com.example.kronika.ui.components.BarraProgreso
 import com.example.kronika.ui.components.EncabezadoPrincipal
+import com.example.kronika.ui.components.rememberControlRecordatorio
 import com.example.kronika.ui.theme.FondoApp
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.ui.graphics.Brush
 import com.example.kronika.ui.theme.GrisClaro
 import com.example.kronika.ui.theme.Naranja
 import com.example.kronika.ui.theme.Violeta
@@ -62,15 +62,19 @@ enum class OpcionPerfil { EDITAR, INFO_PERSONAL, PROGRESO, INSIGNIAS, CONFIGURAC
 fun PerfilScreen(
     onCerrarSesion: () -> Unit,
     onOpcion: (OpcionPerfil) -> Unit = {},
-    onNotificacionesClick: () -> Unit = {},   // TODO: todavía no hay pantalla de notificaciones
+    @Suppress("UNUSED_PARAMETER")
+    onNotificacionesClick: () -> Unit = {},   // ya no se usa: la campanita prende/apaga el recordatorio
     vm: PerfilViewModel = viewModel()
 ) {
     val estado by vm.estado.collectAsStateWithLifecycle()
+    // La campanita de la cabecera prende y apaga el recordatorio diario
+    val recordatorio = rememberControlRecordatorio()
 
     Column(Modifier.fillMaxSize().background(FondoApp)) {
         EncabezadoPrincipal(
             titulo = "Mi perfil",
-            onNotificacionesClick = onNotificacionesClick,
+            notificacionesActivas = recordatorio.activo,
+            onNotificacionesClick = recordatorio.alternar,
             onAjustesClick = { onOpcion(OpcionPerfil.CONFIGURACION) }
         )
 
@@ -152,6 +156,7 @@ private fun ContenidoPerfil(
 // ---------- Tarjeta del usuario ----------
 
 private val ALTO_BANNER = 84.dp
+
 private val TAM_AVATAR = 104.dp
 
 /**
@@ -166,6 +171,8 @@ private fun TarjetaUsuario(usuario: Usuario, onEditar: () -> Unit) {
     val nivel = usuario.xp / XP_POR_NIVEL + 1
     val xpEnNivel = usuario.xp % XP_POR_NIVEL
     val (etiqueta, icono) = etiquetaRol(usuario.rol)
+    // El alumno de un aula no compra nada, así que no se le muestra como Premium
+    val esPremium = usuario.rol.lowercase() != "alumno" && usuario.plan.lowercase() == "premium"
 
     Card(
         shape = RoundedCornerShape(28.dp),
@@ -176,12 +183,7 @@ private fun TarjetaUsuario(usuario: Usuario, onEditar: () -> Unit) {
     ) {
         // ----- Banner + avatar -----
         Box(Modifier.fillMaxWidth().height(ALTO_BANNER + TAM_AVATAR / 2)) {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(ALTO_BANNER)
-                    .background(Brush.horizontalGradient(listOf(Naranja, Color(0xFFFFCF70))))
-            )
+            BannerPerfil(esPremium = esPremium, modifier = Modifier.fillMaxWidth().height(ALTO_BANNER))
             Box(Modifier.align(Alignment.BottomCenter).size(TAM_AVATAR)) {
                 Avatar(usuario, Modifier.fillMaxSize())
                 // Botón de editar: una insignia redonda en la esquina inferior de la foto
@@ -230,7 +232,7 @@ private fun TarjetaUsuario(usuario: Usuario, onEditar: () -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 ChipRol(etiqueta, icono)
                 // El alumno de un aula no compra nada: su plan no se muestra
-                if (usuario.rol.lowercase() != "alumno") ChipPlan(esPremium = usuario.plan.lowercase() == "premium")
+                if (usuario.rol.lowercase() != "alumno") ChipPlan(esPremium = esPremium)
             }
 
             // ----- Nivel -----
@@ -285,33 +287,18 @@ private fun ChipPlan(esPremium: Boolean) {
     }
 }
 
-/** Foto de perfil; si no hay, muestra la inicial del nombre. */
+/**
+ * Foto de perfil: el avatar común de la app (foto o inicial) dentro de un aro del color de la tarjeta.
+ * Se adapta al tamaño que le dé quien lo llama.
+ */
 @Composable
 internal fun Avatar(usuario: Usuario, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .clip(CircleShape)
-            .background(Superficie)
-            .padding(4.dp)
-            .clip(CircleShape)
-            .background(Color(0xFFFFD36A)),
-        contentAlignment = Alignment.Center
-    ) {
-        if (usuario.fotoUrl.isNotBlank()) {
-            AsyncImage(
-                model = usuario.fotoUrl,
-                contentDescription = "Foto de perfil",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        } else {
-            Text(
-                text = usuario.nombre.trim().firstOrNull()?.uppercase() ?: "?",
-                color = Color(0xFF2B1D14), // sobre amarillo en ambos modos
-                fontSize = 40.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
+    Box(modifier.clip(CircleShape).background(Superficie).padding(4.dp)) {
+        AvatarUsuario(
+            fotoUrl = usuario.fotoUrl,
+            nombre = usuario.nombre,
+            modifier = Modifier.fillMaxSize()
+        )
     }
 }
 

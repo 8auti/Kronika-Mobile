@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Banner amarillo de la tarjeta de perfil para usuarios sin Premium (ver BannerPerfil.kt). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="360dp"
+    android:height="100dp"
+    android:viewportWidth="360"
+    android:viewportHeight="100">
+    <path android:pathData="M0,0h360v100h-360z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0" android:startY="0"
+                android:endX="360" android:endY="100"
+                android:startColor="#FFF9B233"
+                android:centerColor="#FFFFCB47"
+                android:endColor="#FFFFE08A" />
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#22FFFFFF" android:pathData="M248,18 a70,70 0 1,0 140,0 a70,70 0 1,0 -140,0Z" />
+    <path android:fillColor="#1AFFFFFF" android:pathData="M-20,92 a60,60 0 1,0 120,0 a60,60 0 1,0 -120,0Z" />
+    <path android:fillColor="#14FFFFFF" android:pathData="M140,110 a50,50 0 1,0 100,0 a50,50 0 1,0 -100,0Z" />
+    <path android:strokeColor="#55FFFFFF" android:strokeWidth="2.5" android:pathData="M54,24 a16,16 0 1,0 32,0 a16,16 0 1,0 -32,0Z" />
+    <path android:strokeColor="#55FFFFFF" android:strokeWidth="2" android:pathData="M288,80 a12,12 0 1,0 24,0 a12,12 0 1,0 -24,0Z" />
+    <path android:strokeColor="#44FFFFFF" android:strokeWidth="2" android:pathData="M221,22 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0Z" />
+    <path android:fillColor="#CCFFFFFF" android:pathData="M40,20 Q40,30 50,30 Q40,30 40,40 Q40,30 30,30 Q40,30 40,20Z" />
+    <path android:fillColor="#B3FFFFFF" android:pathData="M120,46 Q120,60 134,60 Q120,60 120,74 Q120,60 106,60 Q120,60 120,46Z" />
+    <path android:fillColor="#CCFFFFFF" android:pathData="M250,38 Q250,50 262,50 Q250,50 250,62 Q250,50 238,50 Q250,50 250,38Z" />
+    <path android:fillColor="#99FFFFFF" android:pathData="M330,43 Q330,52 339,52 Q330,52 330,61 Q330,52 321,52 Q330,52 330,43Z" />
+    <path android:fillColor="#99FFFFFF" android:pathData="M160,8 Q160,16 168,16 Q160,16 160,24 Q160,16 152,16 Q160,16 160,8Z" />
+    <path android:fillColor="#80FFFFFF" android:pathData="M20,63 Q20,70 27,70 Q20,70 20,77 Q20,70 13,70 Q20,70 20,63Z" />
+    <path android:fillColor="#99FFFFFF" android:pathData="M290,12 Q290,20 298,20 Q290,20 290,28 Q290,20 282,20 Q290,20 290,12Z" />
+    <path android:fillColor="#80FFFFFF" android:pathData="M205,63 Q205,72 214,72 Q205,72 205,81 Q205,72 196,72 Q205,72 205,63Z" />
+    <path android:fillColor="#CCFFFFFF" android:pathData="M87.5,40 a2.5,2.5 0 1,0 5.0,0 a2.5,2.5 0 1,0 -5.0,0Z" />
+    <path android:fillColor="#CCFFFFFF" android:pathData="M178,40 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0Z" />
+    <path android:fillColor="#CCFFFFFF" android:pathData="M142.5,82 a2.5,2.5 0 1,0 5.0,0 a2.5,2.5 0 1,0 -5.0,0Z" />
+    <path android:fillColor="#CCFFFFFF" android:pathData="M267.5,70 a2.5,2.5 0 1,0 5.0,0 a2.5,2.5 0 1,0 -5.0,0Z" />
+    <path android:fillColor="#CCFFFFFF" android:pathData="M58,60 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0Z" />
+    <path android:fillColor="#CCFFFFFF" android:pathData="M342.5,24 a2.5,2.5 0 1,0 5.0,0 a2.5,2.5 0 1,0 -5.0,0Z" />
+</vector>

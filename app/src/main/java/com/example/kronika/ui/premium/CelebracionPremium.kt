@@ -20,8 +20,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import com.example.kronika.R
 import com.example.kronika.data.repository.PlanPremium
 import com.example.kronika.ui.theme.Azul
+import com.example.kronika.ui.theme.AzulClaro
 import com.example.kronika.ui.theme.Naranja
 import com.example.kronika.ui.theme.NaranjaClaro
 import com.example.kronika.ui.theme.Superficie
@@ -135,10 +139,10 @@ fun CelebracionPremium(
                     .scale(escala.value)
                     .size(96.dp)
                     .clip(CircleShape)
-                    .background(NaranjaClaro),
+                    .background(AzulClaro),
                 contentAlignment = Alignment.Center
             ) {
-                Image(painterResource(MASCOTA_CELEBRACION), contentDescription = null, modifier = Modifier.size(72.dp))
+                Icon(Icons.Default.Check, contentDescription = null, tint = Azul, modifier = Modifier.size(56.dp))
             }
             Spacer(Modifier.height(18.dp))
             Text(

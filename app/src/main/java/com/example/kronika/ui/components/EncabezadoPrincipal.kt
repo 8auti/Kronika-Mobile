@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,10 +24,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.kronika.ui.theme.Azul
+import com.example.kronika.ui.theme.AzulClaro
 import com.example.kronika.ui.theme.BordeClaro
 import com.example.kronika.ui.theme.GrisClaro
 import com.example.kronika.ui.theme.Superficie
@@ -37,6 +41,9 @@ import com.example.kronika.ui.theme.TextoSecundario
  * Cabecera de las pestañas principales (Inicio, Progreso, Perfil): fondo de superficie a todo el ancho
  * (incluida la zona de la barra de estado), el título a la izquierda, los botones de notificaciones y
  * ajustes a la derecha y una línea abajo. Con `subtitulo` el título se achica un poco (es el saludo de Inicio).
+ *
+ * La campanita puede ser un interruptor del recordatorio diario: con [notificacionesActivas] en `true` se ve
+ * azul y con la campana normal, y en `false` gris y tachada. Con `null` (por defecto) es un botón común.
  */
 @Composable
 fun EncabezadoPrincipal(
@@ -44,7 +51,8 @@ fun EncabezadoPrincipal(
     onNotificacionesClick: () -> Unit,
     onAjustesClick: () -> Unit,
     modifier: Modifier = Modifier,
-    subtitulo: String? = null
+    subtitulo: String? = null,
+    notificacionesActivas: Boolean? = null
 ) {
     Column(modifier.fillMaxWidth().background(Superficie).statusBarsPadding()) {
         Row(
@@ -69,7 +77,16 @@ fun EncabezadoPrincipal(
                 }
             }
             Spacer(Modifier.width(12.dp))
-            BotonCircular(Icons.Default.Notifications, "Notificaciones", onNotificacionesClick)
+            when (notificacionesActivas) {
+                null -> BotonCircular(Icons.Default.Notifications, "Notificaciones", onNotificacionesClick)
+                true -> BotonCircular(
+                    Icons.Default.Notifications, "Desactivar el recordatorio diario", onNotificacionesClick,
+                    fondo = AzulClaro, colorIcono = Azul
+                )
+                false -> BotonCircular(
+                    Icons.Default.NotificationsOff, "Activar el recordatorio diario", onNotificacionesClick
+                )
+            }
             Spacer(Modifier.width(8.dp))
             BotonCircular(Icons.Default.Settings, "Ajustes", onAjustesClick)
         }
@@ -78,15 +95,21 @@ fun EncabezadoPrincipal(
 }
 
 @Composable
-fun BotonCircular(icono: ImageVector, descripcion: String, onClick: () -> Unit) {
+fun BotonCircular(
+    icono: ImageVector,
+    descripcion: String,
+    onClick: () -> Unit,
+    fondo: Color = GrisClaro,
+    colorIcono: Color = TextoSecundario
+) {
     Box(
         modifier = Modifier
             .size(40.dp)
             .clip(CircleShape)
-            .background(GrisClaro)
+            .background(fondo)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icono, contentDescription = descripcion, tint = TextoSecundario, modifier = Modifier.size(22.dp))
+        Icon(icono, contentDescription = descripcion, tint = colorIcono, modifier = Modifier.size(22.dp))
     }
 }

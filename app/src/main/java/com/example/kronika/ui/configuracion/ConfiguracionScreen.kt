@@ -59,6 +59,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.text.style.TextOverflow
+import com.example.kronika.ui.components.AvatarUsuario
+import com.example.kronika.ui.perfil.PerfilUiState
+import com.example.kronika.ui.perfil.PerfilViewModel
 import com.example.kronika.core.preferences.rememberPreferencias
 import com.example.kronika.ui.components.EncabezadoSeccion
 import com.example.kronika.ui.progreso.BarraAtras
@@ -85,8 +90,10 @@ fun ConfiguracionScreen(
     onBack: () -> Unit,
     onAcercaDe: () -> Unit,
     onPremium: () -> Unit,
-    onCuentaEliminada: () -> Unit
+    onCuentaEliminada: () -> Unit,
+    perfilVm: PerfilViewModel = viewModel()
 ) {
+    val perfilEstado by perfilVm.estado.collectAsStateWithLifecycle()
     val preferencias = rememberPreferencias()
     val modoTema by preferencias.modoTema.collectAsStateWithLifecycle()
     val sonido by preferencias.sonidoActivo.collectAsStateWithLifecycle()
@@ -110,6 +117,28 @@ fun ConfiguracionScreen(
                 .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 40.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // ----- Mi cuenta (quién está con la sesión iniciada) -----
+            (perfilEstado as? PerfilUiState.Exito)?.usuario?.let { usuario ->
+                TarjetaAjustes {
+                    Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        AvatarUsuario(fotoUrl = usuario.fotoUrl, nombre = usuario.nombre, tamano = 56.dp)
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                usuario.nombre.ifBlank { "Sin nombre" },
+                                color = TextoOscuro, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                usuario.email,
+                                color = TextoSecundario, fontSize = 13.sp,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
+
             // ----- Apariencia -----
             EncabezadoSeccion("Apariencia")
             TarjetaAjustes {
@@ -178,6 +207,10 @@ fun ConfiguracionScreen(
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, color = TextoSecundario),
                 modifier = Modifier.padding(horizontal = 4.dp)
             )
+
+            // ----- Recordatorios (aviso diario de racha) -----
+            Spacer(Modifier.height(4.dp))
+            SeccionRecordatorio()
 
             // ----- Información -----
             Spacer(Modifier.height(4.dp))

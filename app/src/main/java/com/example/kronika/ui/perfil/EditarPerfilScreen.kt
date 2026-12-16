@@ -61,8 +61,10 @@ import coil.compose.AsyncImage
 import com.example.kronika.data.model.Coleccionable
 import com.example.kronika.ui.auth.CampoAuth
 import com.example.kronika.ui.auth.MensajeError
+import com.example.kronika.ui.components.AvatarUsuario
 import com.example.kronika.ui.components.EncabezadoSeccion
 import com.example.kronika.ui.progreso.BarraAtras
+import com.example.kronika.ui.theme.AzulClaro
 import com.example.kronika.ui.theme.BordeClaro
 import com.example.kronika.ui.theme.FondoApp
 import com.example.kronika.ui.theme.GrisClaro
@@ -358,7 +360,7 @@ private fun OpcionIcono(carta: Coleccionable?, inicial: String, seleccionado: Bo
                 .fillMaxSize()
                 .padding(2.dp)
                 .clip(CircleShape)
-                .background(Color(0xFFFFD36A))
+                .background(AzulClaro)
                 .border(
                     width = if (seleccionado) 3.dp else 1.dp,
                     color = if (seleccionado) Naranja else BordeClaro,
@@ -367,12 +369,8 @@ private fun OpcionIcono(carta: Coleccionable?, inicial: String, seleccionado: Bo
             contentAlignment = Alignment.Center
         ) {
             if (carta == null) {
-                Text(
-                    text = inicial,
-                    color = Color(0xFF2B1D14), // sobre amarillo en ambos modos
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                // La inicial del nombre: el mismo avatar común de la app, sin foto
+                AvatarUsuario(fotoUrl = "", nombre = inicial, modifier = Modifier.fillMaxSize())
             } else {
                 AsyncImage(
                     model = carta.imagenUrl,

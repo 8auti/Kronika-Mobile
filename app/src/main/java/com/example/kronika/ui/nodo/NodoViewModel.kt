@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.kronika.core.feedback.Sonido
+import com.example.kronika.core.notifications.RecordatorioRacha
 import com.example.kronika.data.model.Reto
 import com.example.kronika.data.model.Usuario
 import com.example.kronika.data.repository.ColeccionRepository
@@ -413,6 +414,8 @@ class NodoViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
             try {
                 val r = progresoRepo.completarNodo(cursoId, nodoId, s.respuestas, intentoId)
                 _estado.update { it.copy(guardando = false, resultado = r) }
+                // Nodo completado de verdad: hoy ya practicó, así que el recordatorio de la racha no le avisa
+                if (s.fin == FinNodo.COMPLETADA) marcarPracticaDeHoy()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -437,6 +440,13 @@ class NodoViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
     /** Avisa al servidor de un fallo ya (la llamada sale al instante, aunque después se salga del nodo). */
     private fun reportarFallo() {
         viewModelScope.launch { runCatching { progresoRepo.registrarFallo(intentoId) } }
+    }
+
+    /** Anota en el teléfono que hoy practicó (lo usa el recordatorio diario de la racha). Nunca rompe el guardado. */
+    private fun marcarPracticaDeHoy() {
+        runCatching {
+            RecordatorioRacha.registrarPractica(FirebaseAuth.getInstance().app.applicationContext)
+        }
     }
 
     private suspend fun obtenerUsuario(): Usuario? {
