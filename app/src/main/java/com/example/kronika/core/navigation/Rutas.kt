@@ -29,6 +29,7 @@ object Rutas {
     const val ACERCA_DE = "configuracion/acerca"
 
     // Versión institucional (alumno): pestaña Aulas y el interior de un aula
+    const val UNIRSE_INSTITUCION = "unirse_institucion"
     const val AULAS = "aulas"
     const val AULA = "aula/{aulaId}/{aulaNombre}"
     const val MENSAJES = "aula/{aulaId}/{aulaNombre}/mensajes"

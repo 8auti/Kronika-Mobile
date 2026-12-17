@@ -21,6 +21,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -66,6 +67,7 @@ import com.example.kronika.ui.configuracion.AcercaDeScreen
 import com.example.kronika.ui.configuracion.ConfiguracionScreen
 import com.example.kronika.ui.curso.CursoScreen
 import com.example.kronika.ui.racha.RachaScreen
+import com.example.kronika.ui.institucion.UnirseInstitucionScreen
 import com.example.kronika.ui.theme.Azul
 import com.example.kronika.ui.theme.TextoSecundario
 
@@ -109,6 +111,7 @@ fun AppNavigation() {
     // El rol decide qué pestañas se ven: el alumno solo trabaja dentro de sus aulas
     val sesion: SesionViewModel = viewModel()
     val rol by sesion.rol.collectAsStateWithLifecycle()
+    val requiereInstitucion by sesion.requiereInstitucion.collectAsStateWithLifecycle()
     val esAlumno = rol == "alumno"
     val tabs = if (esAlumno) tabsAlumno else tabsUsuario
     val rutasConBarra = remember(tabs) { rutasDeBarra(tabs) }
@@ -126,6 +129,21 @@ fun AppNavigation() {
 
     val entradaActual by nav.currentBackStackEntryAsState()
     val rutaActual = entradaActual?.destination?.route
+
+    LaunchedEffect(requiereInstitucion, rutaActual) {
+        when {
+            requiereInstitucion == true && rutaActual != null &&
+                    rutaActual != Rutas.UNIRSE_INSTITUCION && rutaActual != Rutas.LOGIN && rutaActual != Rutas.REGISTRO ->
+                nav.navigate(Rutas.UNIRSE_INSTITUCION) {
+                    popUpTo(nav.graph.id) { inclusive = true }
+                    launchSingleTop = true
+                }
+            // Ya se unió: vuelve al arranque, que lo manda a sus aulas
+            requiereInstitucion == false && rutaActual == Rutas.UNIRSE_INSTITUCION ->
+                nav.navigate(Rutas.INICIO) { popUpTo(nav.graph.id) { inclusive = true } }
+        }
+    }
+
 
     Scaffold(
         // Cada pantalla interna maneja sus propios insets (barra de estado, etc.)
@@ -396,6 +414,10 @@ fun AppNavigation() {
                     )
                 ) {
                     NodoActivity(onSalir = { nav.popBackStack() })
+                }
+
+                composable(Rutas.UNIRSE_INSTITUCION) {
+                    UnirseInstitucionScreen(onCerrarSesion = cerrarSesion)
                 }
             }
         }

@@ -22,6 +22,7 @@ data class Usuario(
     val nombre: String = "",
     val email: String = "",
     val rol: String = "usuario",     // "usuario" | "alumno" | "profesor" | "editor" | "admin"
+    val institucionId: String? = null,
     val estado: String = "activo",   // "activo" | "suspendido"
     val plan: String = "gratis",     // "gratis" | "premium"
     val vidas: Int = 5,

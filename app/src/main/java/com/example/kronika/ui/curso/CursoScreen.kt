@@ -31,7 +31,6 @@ import com.example.kronika.data.model.Nodo
 import com.example.kronika.ui.theme.FondoApp
 import com.example.kronika.ui.theme.Rojo
 import com.example.kronika.ui.theme.TextoSecundario
-import kotlin.math.sin
 import kotlinx.coroutines.flow.first
 
 @Composable

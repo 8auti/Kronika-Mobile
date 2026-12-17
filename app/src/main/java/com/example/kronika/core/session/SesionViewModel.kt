@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 /**
- * Rol del usuario con sesión iniciada (null si no hay sesión o el perfil todavía no cargó).
+ * Rol (y si le falta unirse a una institución) del usuario con sesión iniciada (null si no hay sesión o el perfil todavía no cargó).
  * La navegación lo usa para decidir qué pestañas mostrar: un alumno ve sus aulas, el resto ve
  * el contenido general. Sigue los cambios de sesión (cerrar sesión y entrar con otra cuenta).
  */
@@ -31,6 +31,22 @@ class SesionViewModel : ViewModel() {
         .flatMapLatest { uid ->
             if (uid == null) flowOf(null)
             else usuarioRepo.observarUsuario(uid).map { it?.rol }.catch { emit(null) }
+        }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /**
+     * true si es un alumno cuya cuenta todavía no está en ninguna institución (`institucionId` vacío): hasta que
+     * ingrese un código no puede entrar a ninguna otra pantalla. false si no le hace falta; null si no hay sesión
+     * o el perfil todavía no cargó (en ese caso no se decide nada).
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val requiereInstitucion: StateFlow<Boolean?> = uidActual()
+        .flatMapLatest { uid ->
+            if (uid == null) flowOf(null)
+            else usuarioRepo.observarUsuario(uid)
+                .map { u -> u?.let { it.rol == "alumno" && it.institucionId.isNullOrBlank() } }
+                .catch { emit(null) }
         }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)

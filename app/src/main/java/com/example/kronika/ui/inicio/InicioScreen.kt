@@ -39,19 +39,21 @@ private const val ESPERA_PERFIL_MS = 8_000L
 @Composable
 fun InicioScreen(
     rol: String?,
+    requiereInstitucion: Boolean = false,   // alumno sin institución: lo manda a ingresar el código la navegación
     onAlumno: () -> Unit,
     onUsuario: () -> Unit,
     onCerrarSesion: () -> Unit
 ) {
     var sinPerfil by remember { mutableStateOf(false) }
 
-    LaunchedEffect(rol) {
+    LaunchedEffect(rol, requiereInstitucion) {
         when (rol) {
             null -> {
                 delay(ESPERA_PERFIL_MS)
                 sinPerfil = true
             }
-            "alumno" -> onAlumno()
+            // Sin institución no entra a sus aulas: la navegación lo lleva a la pantalla del código
+            "alumno" -> { if (!requiereInstitucion) onAlumno() }
             else -> onUsuario()
         }
     }
