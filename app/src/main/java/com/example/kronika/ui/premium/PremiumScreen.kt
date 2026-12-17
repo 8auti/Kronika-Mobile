@@ -82,8 +82,8 @@ import java.util.Date
 import java.util.Locale
 
 // Precios en pesos argentinos (de ejemplo): cambialos acá.
-private const val PRECIO_MENSUAL = "$ 4.999"
-private const val PRECIO_ANUAL = "$ 39.999"
+private const val PRECIO_MENSUAL = "$ 5.990"
+private const val PRECIO_ANUAL = "$ 39.990"
 private const val PRECIO_ANUAL_SIN_DESCUENTO = "$ 59.988"   // 12 x mensual
 private const val PRECIO_ANUAL_POR_MES = "$ 3.333"
 private const val PRECIO_ANUAL_POR_SEMANA = "$ 769"
