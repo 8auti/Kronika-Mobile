@@ -274,11 +274,16 @@ private fun Pildora(icono: ImageVector, texto: String, etiqueta: String? = null)
     ) {
         Icon(icono, null, tint = Naranja, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(10.dp))
-        Text(texto, color = TextoOscuro, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        // Cede espacio: si no entra, se parte en dos líneas en vez de aplastar la etiqueta
+        Text(
+            texto, color = TextoOscuro, fontSize = 15.sp, fontWeight = FontWeight.Medium,
+            modifier = Modifier.weight(1f, fill = false)
+        )
         if (etiqueta != null) {
             Spacer(Modifier.width(8.dp))
             Text(
                 etiqueta, color = Naranja, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                maxLines = 1, softWrap = false,
                 modifier = Modifier.clip(RoundedCornerShape(50)).background(NaranjaClaro)
                     .padding(horizontal = 8.dp, vertical = 2.dp)
             )
